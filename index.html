@@ -65,6 +65,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 .logo{font-family:"Playfair Display",serif;font-style:italic;font-weight:800;font-size:34px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
 .logo{flex-direction:column;gap:0;line-height:1}.logo small{font:500 10px/1 Georgia,serif;letter-spacing:.45em;font-style:normal;color:var(--mute);margin-top:2px}
 nav a.l{color:var(--ink);text-decoration:none;font-weight:700;padding:8px}
+.navR{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}.navR>*{white-space:nowrap;flex:none}
+@media(max-width:640px){nav .nl{display:none}}
+@media(max-width:480px){.navR .nt{display:none}nav .wrap{gap:6px}.navR>button{padding:4px 10px!important}nav .logo span{font-size:30px}}
 .hero{background:var(--brand);padding:28px 0 0;overflow:hidden}
 .hero .wrap{display:block;padding-bottom:30px}
 .hero h1{font-size:clamp(40px,7vw,68px);color:var(--ink)}
@@ -84,7 +87,7 @@ nav a.l{color:var(--ink);text-decoration:none;font-weight:700;padding:8px}
 </div></div>
 <nav><div class="wrap">
   <a class="logo" href="#top" dir="ltr"><span>RN</span><small>COMBO</small></a>
-  <div style="display:flex;align-items:center;gap:4px"><button class="b-ghost hide" id="ownBtn" style="min-height:40px;padding:4px 12px">👑 المالك</button><button class="b-ghost" id="rankBtn" style="min-height:40px;padding:4px 12px" aria-label="تصنيفي وترتيب اللاعبين">🏆 <span id="rankMe">التصنيف</span></button><a class="l" href="#games">الألعاب</a><button class="b-hot" id="navJoin" style="min-height:40px;padding:4px 14px">انضم لغرفة</button></div>
+  <div class="navR"><button class="b-ghost hide" id="ownBtn" style="min-height:40px;padding:4px 12px" aria-label="لوحة المالك">👑<span class="nt"> المالك</span></button><button class="b-ghost" id="rankBtn" style="min-height:40px;padding:4px 12px" aria-label="تصنيفي وترتيب اللاعبين">🏆 <span id="rankMe">التصنيف</span></button><a class="l nl" href="#games">الألعاب</a><button class="b-hot" id="navJoin" style="min-height:40px;padding:4px 14px">انضم<span class="nt"> لغرفة</span></button></div>
 </div></nav>
 <header class="hero" id="top"><div class="wrap">
   <div>
@@ -528,7 +531,7 @@ const PROF={
  put(p){try{localStorage.setItem('rn-prof',JSON.stringify(p));if(p.n)localStorage.setItem('rn-name',p.n)}catch(e){}PROF.ui();PROF.push()},
  add(n){if(!(n>0))return;const p=PROF.get(),before=tierOf(p.pts);p.pts+=n;if(n>=3)p.wins=(p.wins||0)+1;PROF.put(p);const after=tierOf(p.pts);if(after.name!==before.name)PROF.hi(`🎉 مبروك! صرت ${after.em} ${after.name}`)},
  name(n){n=String(n||'').trim().slice(0,14);if(!n)return;const p=PROF.get();if(p.n!==n){p.n=n;PROF.put(p)}},
- ui(){const p=PROF.get(),t=tierOf(p.pts),el=$('rankMe');if(el)el.textContent=p.n?`${t.em} ${t.name}`:'التصنيف';const b=$('rankBtn');if(b)b.style.whiteSpace='nowrap'},
+ ui(){const p=PROF.get(),t=tierOf(p.pts),el=$('rankMe');if(el)el.innerHTML=p.n?`${t.em}<span class="nt"> ${t.name}</span>`:'<span class="nt">التصنيف</span>';const b=$('rankBtn');if(b)b.style.whiteSpace='nowrap'},
  hi(txt){const d=document.createElement('div');d.className='rkhi';d.textContent=txt;document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0'},3200);setTimeout(()=>d.remove(),3800)},
  _t:null,push(){clearTimeout(PROF._t);PROF._t=setTimeout(async()=>{const p=PROF.get();if(!p.n||!(p.pts>0))return;try{const c=await lbConn();c.publish(LBT+p.id,JSON.stringify({n:p.n,p:p.pts,w:p.wins||0,at:Date.now()}),{retain:true,qos:0})}catch(e){}},2500)}};
 const LBT='rncombo/lb/v1/';let lbC=null;
@@ -1968,7 +1971,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='44';
+const APPV='45';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
