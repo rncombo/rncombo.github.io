@@ -506,11 +506,12 @@ Object.defineProperty(window,"__rnG",{get:()=>G});Object.defineProperty(window,"
 const arena=()=>$('arena');
 function feed(html,cls){const f=$('feed');const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=html;f.prepend(d);while(f.children.length>60)f.lastChild.remove()}
 function stop(){clearInterval(timer);timer=null;G=null}
+let mpBusy=false;function markPlayed(){try{if(mpBusy||localStorage.getItem('rn-pl')||!window.rnHit)return;mpBusy=true;window.rnHit('site-p').then(()=>{try{localStorage.setItem('rn-pl','1')}catch(x){}}).catch(()=>{}).finally(()=>{mpBusy=false})}catch(e){}}
 function openGame(id){
  const g=GAMES.find(x=>x.id===id);stop();
  if(S.mode==='friends'&&!S.players.length){$('setup').scrollIntoView({behavior:'smooth'});$('pName').focus();return}
  if(S.mode==='online'&&!R){$('setup').scrollIntoView({behavior:'smooth'});$('mkRoom').focus();return}
- arena().onclick=null;$('stTitle').textContent=g.t;$('feed').innerHTML='';$('hcF').classList.toggle('hide',S.mode!=='online');renderScp();$('stage').classList.remove('hide');document.body.style.overflow='hidden';
+ markPlayed();arena().onclick=null;$('stTitle').textContent=g.t;$('feed').innerHTML='';$('hcF').classList.toggle('hide',S.mode!=='online');renderScp();$('stage').classList.remove('hide');document.body.style.overflow='hidden';
  SEL=null;clearChat();pubLog("");
  if(g.quiz)startQuiz(id);else if(LIM[id]&&S.mode!=='stream')chooser(id);else({hl:startHL,bomb:startBomb,spy:startSpy,near:startNear,wheel:startWheel,ludo:startLudo,bara:startBara,xo:startXO,pool:startPool,bowl:startBowl})[id]();
 }
@@ -1939,30 +1940,35 @@ async function mqHost(code){
   if(m.o==='drop'){if(me.drops.length<20)me.drops.push(m.p);return}
   if(m.o==='set'||m.o==='upd')write({o:m.o,p:m.p,v:m.v})});
  await new Promise(r=>cl.subscribe(T+'/c',{qos:0},()=>r()));
- const hb=setInterval(()=>{const now=Date.now();for(const k in seen)if(now-seen[k].t>35000)bye(k)},5000);
+ let lt=Date.now();const fresh=()=>{const now=Date.now();for(const k in seen)seen[k].t=now};document.addEventListener('visibilitychange',()=>{if(!document.hidden){fresh();pubH({o:'back'})}});
+ const hb=setInterval(()=>{const now=Date.now();if(now-lt>15000)fresh();lt=now;for(const k in seen)if(now-seen[k].t>120000)bye(k)},5000);
  const sy=setInterval(()=>{const r=core.getAt('rooms/'+code);if(!r)return;const v={};for(const k of['meta','view','scores','log','chat','players'])if(k in r)v[k]=r[k];pubH({o:'sync',p:'rooms/'+code,v})},3000);
  return api(core,write,{kind:'mqtt',close:()=>{clearInterval(hb);clearInterval(sy);pubH({o:'end'});setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
 async function mqClient(code){
- const cl=await mqConnect(),core=treeCore(),cid=Math.random().toString(36).slice(2,12),T=MQT(code);let closed=false;
+ const cl=await mqConnect(),core=treeCore(),cid=Math.random().toString(36).slice(2,12),T=MQT(code);let closed=false;const mine={},myDrops=[];
+ const back=()=>{if(closed)return;for(const p in mine)send(mine[p]);myDrops.forEach(p=>send({o:'drop',p}));send({o:'hello'})};
  const send=m=>{try{cl.publish(T+'/c',JSON.stringify({...m,cid}))}catch(e){}};
  const end=()=>{if(closed)return;closed=true;clearInterval(hb);core.tree={};core.fire(null)};
  let hb=null;
  await new Promise((ok,no)=>{
   const t=setTimeout(()=>no({type:'timeout'}),9000);
   cl.on('message',(tp,buf)=>{const m=pj(buf);if(!m||typeof m!=='object')return;
-   if(m.o==='snap'){if(m.to!==cid)return;core.tree=m.v||{};core.fire(null);clearTimeout(t);ok()}
+   if(m.o==='snap'){if(m.to!==cid)return;core.tree=m.v||{};for(const p in mine)core.apply(mine[p]);core.fire(null);clearTimeout(t);ok()}
+   else if(m.o==='back'){back()}
    else if(m.o==='end')end();
    else if(m.o==='set'||m.o==='upd')core.apply(m);
    else if(m.o==='sync'&&m.v&&typeof m.p==='string'){for(const k of['meta','view','scores','log','chat','players']){const nv=m.v[k]===undefined?null:m.v[k],ov=core.getAt(m.p+'/'+k);if(JSON.stringify(nv)!==JSON.stringify(ov===undefined?null:ov))core.apply({o:'set',p:m.p+'/'+k,v:nv})}}});
   cl.subscribe(T+'/h',{qos:0},()=>{send({o:'hello'});setTimeout(()=>send({o:'hello'}),2500);setTimeout(()=>send({o:'hello'}),5500)});
  }).catch(e=>{try{cl.end(true)}catch(x){}throw e});
  hb=setInterval(()=>send({o:'hb'}),10000);
- addEventListener('pagehide',()=>send({o:'bye'}));
- const wr=m=>{send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
- return api(core,wr,{kind:'mqtt',dropOnLeave:p=>send({o:'drop',p}),close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
+ addEventListener('pagehide',e=>{if(!e.persisted&&document.visibilityState==='hidden'&&!/iP(hone|ad|od)|Android/.test(navigator.userAgent))send({o:'bye'})});
+ cl.on('connect',()=>setTimeout(back,300));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!cl.connected)try{cl.reconnect()}catch(e){}setTimeout(back,600)}});
+ const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
+ return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='43';
+const APPV='44';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
@@ -2060,7 +2066,7 @@ function hostSlot(v){const hm=$('hostMe'),pv=$('phView');if(!hm||!pv)return;
  const need=!!(P&&P.host&&v&&(v.kind==='spy'||v.kind==='bara'));
  if(need){if(pv.parentNode!==$('hmSlot'))$('hmSlot').appendChild(pv)}else if(pv.parentNode!==document.querySelector('#phone .ph-main'))document.querySelector('#phone .ph-main').prepend(pv);
  hm.classList.toggle('hide',!need)}
-function attachPhone(code,pid,nm,host){wake(true);
+function attachPhone(code,pid,nm,host){wake(true);markPlayed();try{if(!host){sessionStorage.setItem('rn-in',code);const u=new URL(location.href);if(u.searchParams.get('r')!==code){u.search='?r='+code;u.hash='';history.replaceState(null,'',u.href)}}}catch(e){}
  P={code,pid,name:nm,vid:null,offs:[],host};
  phShow(true);$('phHost').classList.toggle('hide',!host);
  $('phMe').textContent=nm;renderVoice();
@@ -2495,15 +2501,16 @@ function ownAdd(){const B=$('admBody');B.innerHTML=ownBack()+`<div class="admN" 
    $('oaWa').href='https://wa.me/?text='+encodeURIComponent(msg);$('oaN').value=''}
   catch(x){toast('ما قدرنا نتصل، جرّب مرة ثانية')}b.disabled=false;b.textContent='➕ سوّ كود ثاني'}}
 async function ownStats(){const B=$('admBody');B.innerHTML=ownBack()+'<p class="meta">لحظة…</p>';$('ownBk').onclick=ownMenu;
- try{const[d,o,n]=[await LIC.ab('get','site-d'),await LIC.ab('get','site-o'),await LIC.ab('get','codes-n')];
-  B.innerHTML=ownBack()+`<div class="admS"><div><b>${ar(d)}</b><span>شخص (جهاز) دخل موقعك</span></div><div><b>${ar(o)}</b><span>مرة انفتح الموقع</span></div><div><b>${ar(n)}</b><span>كود سويته</span></div><div id="osA"><b>…</b><span>جهاز مفعّل بالأكواد</span></div></div>
-  <p class="meta" style="font-size:13px">«شخص دخل» = كل جهاز فتح الموقع ولو مرة، حتى لو ما فعّل. «مرة انفتح» = كل مرة أحد فتح الموقع.</p>`;$('ownBk').onclick=ownMenu;
+ try{const[d,o,n,pl]=[await LIC.ab('get','site-d'),await LIC.ab('get','site-o'),await LIC.ab('get','codes-n'),await LIC.ab('get','site-p')];
+  B.innerHTML=ownBack()+`<div class="admS"><div><b>${ar(o)}</b><span>مرة انفتح الرابط (مع التكرار)</span></div><div><b>${ar(pl)}</b><span>شخص لعب ألعابنا (بدون تكرار)</span></div><div><b>${ar(d)}</b><span>جهاز فتح الرابط (بدون تكرار)</span></div><div><b>${ar(n)}</b><span>كود سويته</span></div><div id="osA"><b>…</b><span>جهاز مفعّل بالأكواد</span></div></div>
+  <p class="meta" style="font-size:13px">«مرة انفتح» = كل مرة أحد فتح الرابط، ولو نفس الشخص. «شخص لعب» = كل جهاز فتح لعبة أو دخل غرفة ولو مرة. «جهاز فتح» = كل جهاز فتح الموقع ولو مرة، حتى لو ما لعب.</p>`;$('ownBk').onclick=ownMenu;
   let t=0;for(let i=n;i>=1;i--){if(!$('osA'))return;const id=LIC.idStr(i),st=await LIC.ab('get','s-'+id);t+=Math.min(LIC_MAX,await LIC.ab('get',`d-${id}-${Math.floor(st/2)}`));$('osA').querySelector('b').textContent=ar(t)}$('osA').querySelector('b').textContent=ar(t)}
  catch(x){B.innerHTML=ownBack()+'<p class="meta">ما قدرنا نتصل. جرّب مرة ثانية</p>';$('ownBk').onclick=ownMenu}}
 $('ownBtn').onclick=ownMenu;ownRefresh();
+window.rnHit=k=>LIC.ab('hit',k);
 
 gateInit();
- try{const r=new URLSearchParams(location.search).get('r')||(location.hash.match(/^#r-([A-Za-z]{4})$/)||[])[1];if(r){openJoin(r.toUpperCase());if(new URLSearchParams(location.search).get('u')&&$('jName').value)setTimeout(()=>$('joinF').requestSubmit(),300)}}catch(e){}
+ try{const r=new URLSearchParams(location.search).get('r')||(location.hash.match(/^#r-([A-Za-z]{4})$/)||[])[1];if(r){openJoin(r.toUpperCase());let ri='';try{ri=sessionStorage.getItem('rn-in')||''}catch(e){}if((new URLSearchParams(location.search).get('u')||ri===r.toUpperCase())&&$('jName').value)setTimeout(()=>$('joinF').requestSubmit(),300)}}catch(e){}
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
