@@ -311,6 +311,7 @@ body.gated{overflow:hidden}
 .rkst{display:flex;gap:10px;justify-content:center;width:100%}.rkst div{flex:1;max-width:120px;border:1px solid var(--line);border-radius:12px;padding:6px}.rkst b{display:block;font-size:22px}.rkst small{color:var(--mute);font-size:12px}
 .rkname{display:flex;gap:6px;width:100%;max-width:340px}.rkname input{flex:1}
 .rklist{display:flex;flex-direction:column;gap:6px}
+.rkask{position:fixed;inset-inline:12px;bottom:84px;z-index:210;max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border:2px solid var(--mint);border-radius:18px;padding:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)}.rkask div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .rkrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:7px 12px}.rkrow.me{border-color:var(--mint);background:rgba(233,184,114,.12)}
 .rkrow .n{width:30px;font-weight:900;color:var(--mute)}.rkrow .nm{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkrow .pt{font-weight:900;color:var(--mint)}
 .rkhi{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:300;white-space:nowrap;background:linear-gradient(135deg,#f3cf8e,#d9a05a);color:#2a0807;font-weight:900;padding:10px 18px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:fwpop .45s cubic-bezier(.2,1.6,.4,1);transition:opacity .5s}
@@ -547,7 +548,7 @@ function addPoint(name,n=1){if(isBot(name))return;S.scores[name]=(S.scores[name]
 $('mFriends').onclick=()=>setMode('friends');$('mOnline').onclick=()=>setMode('online');$('mStream').onclick=()=>setMode('stream');
 $('addForm').onsubmit=e=>{e.preventDefault();const v=$('pName').value.trim();if(v&&!S.players.includes(v)){S.players.push(v);renderPlayers();save()}$('pName').value=''};
 $('chips').onclick=e=>{const i=e.target.dataset.del;if(i!=null){S.players.splice(+i,1);renderPlayers();save()}};
-$('resetScores').onclick=()=>{S.scores={};renderBoard();save();pushScores()};
+$('resetScores').onclick=()=>{if(!Object.keys(S.scores).length||!confirm('تصفّر نقاط السهرة؟ ترتيب اللاعبين ما يتأثر'))return;S.scores={};renderBoard();save();pushScores()};
 $('tabs').onclick=e=>{const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;renderGrid()}};
 $('games').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)openGame(b.dataset.g)});
 
@@ -601,47 +602,97 @@ const DEVID=(()=>{try{const n=navigator,sc=screen,ua=n.userAgent||'';
  const os=((ua.match(/(?:iPhone|iPad|iPod)[^)]*?OS [\d_]+|Android [\d.]+(?:; [^;)]+)?|Windows NT [\d.]+|Mac OS X [\d_.]+|CrOS [^)]*|Linux [^;)]*/)||[''])[0]).replace(/; wv$/,'');
  const str=[os,n.platform||'',Math.min(sc.width,sc.height),Math.max(sc.width,sc.height),window.devicePixelRatio||1,(Intl.DateTimeFormat().resolvedOptions().timeZone||''),n.hardwareConcurrency||0,n.maxTouchPoints||0].join('|');
  let a=5381,b=7;for(let i=0;i<str.length;i++){a=((a*33)^str.charCodeAt(i))>>>0;b=(b*31+str.charCodeAt(i))>>>0}return a.toString(36)+b.toString(36)}catch(e){return 'x'+Math.random().toString(36).slice(2,10)}})();
+/* this phone's own key: random, so two phones of the same model are never mixed up */
+const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const MYKEY=(()=>{let k='';try{k=localStorage.getItem('rn-key')||'';if(!k){k=newId();localStorage.setItem('rn-key',k)}}catch(e){k=k||newId()}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}return k})();
 const hid=t=>{let a=5381,b=7;t=String(t);for(let i=0;i<t.length;i++){a=((a*33)^t.charCodeAt(i))>>>0;b=(b*31+t.charCodeAt(i))>>>0}return a.toString(36)+b.toString(36)};
-const profId=n=>'f'+hid(DEVID+'|'+norm(n));
 const TIERS=[[0,'مبتدئ','🥚','#b9a58c'],[20,'برونزي','🥉','#cd7f32'],[100,'فضي','🥈','#d8dde3'],[300,'ذهبي','🥇','#f3c94e'],[800,'ماسي','💎','#6fd3ff'],[2000,'أسطورة','👑','#ff9b3d']];
 const tierOf=p=>{let t=TIERS[0],nx=null;for(let i=0;i<TIERS.length;i++)if(p>=TIERS[i][0]){t=TIERS[i];nx=TIERS[i+1]||null}return{min:t[0],name:t[1],em:t[2],col:t[3],next:nx}};
 const PROF={
- get(){let p=null;try{p=JSON.parse(localStorage.getItem('rn-prof')||'null')}catch(e){}if(!p||!p.id)p={id:'u'+Math.random().toString(36).slice(2,12),pts:0,wins:0,visits:0,since:Date.now()};
+ get(){let p=null;try{p=JSON.parse(localStorage.getItem('rn-prof')||'null')}catch(e){}if(!p||!p.id)p={id:newId(),pts:0,wins:0,visits:0,since:Date.now()};
   try{const n=localStorage.getItem('rn-name');if(n&&!p.n)p.n=n}catch(e){}return p},
  put(p){try{localStorage.setItem('rn-prof',JSON.stringify(p));if(p.n)localStorage.setItem('rn-name',p.n)}catch(e){}PROF.ui();PROF.push()},
  add(n){if(!(n>0))return;const p=PROF.get(),before=tierOf(p.pts);p.pts+=n;if(n>=3)p.wins=(p.wins||0)+1;PROF.put(p);const after=tierOf(p.pts);if(after.name!==before.name)PROF.hi(`🎉 مبروك! صرت ${after.em} ${after.name}`)},
- name(n){n=String(n||'').trim().slice(0,14);if(!n)return;const p=PROF.get();if(p.n!==n){p.n=n;try{localStorage.setItem('rn-prof',JSON.stringify(p));localStorage.setItem('rn-name',n)}catch(e){}PROF.ui();PROF.sync()}},
+ save(p){try{localStorage.setItem('rn-prof',JSON.stringify(p));if(p.n)localStorage.setItem('rn-name',p.n)}catch(e){}},
+ /* a profile keeps one id for good, so two people called Rami are two rows and neither can touch the other's points.
+    ren=true: the same person changes their name (same id, same points).
+    otherwise: another name on this phone is another player; the first one is kept aside with their points */
+ name(n,ren){n=String(n||'').trim().slice(0,14);if(!n)return;let p=PROF.get();
+  if(p.n&&!ren&&norm(p.n)!==norm(n)){let st={};try{st=JSON.parse(localStorage.getItem('rn-profs')||'{}')||{}}catch(e){}
+   st['k'+norm(p.n)]=p;const o=st['k'+norm(n)];p=o&&o.id?Object.assign({},o):{id:newId(),pts:0,wins:0,visits:p.visits||0,since:Date.now()};
+   try{localStorage.setItem('rn-profs',JSON.stringify(st))}catch(e){}}
+  p.n=n;PROF.save(p);PROF.ui();PROF.sync()},
  ui(){const p=PROF.get(),t=tierOf(p.pts),el=$('rankMe');if(el)el.innerHTML=p.n?`${t.em}<span class="nt"> ${t.name}</span>`:'<span class="nt">التصنيف</span>';const b=$('rankBtn');if(b)b.style.whiteSpace='nowrap'},
  hi(txt){const d=document.createElement('div');d.className='rkhi';d.textContent=txt;document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0'},3200);setTimeout(()=>d.remove(),3800)},
- _t:null,push(){clearTimeout(PROF._t);PROF._t=setTimeout(async()=>{const p=PROF.get();if(!p.n||!(p.pts>0)||!String(p.id).startsWith('f'))return;try{const c=await lbConn();c.publish(LBT+p.id,JSON.stringify({n:p.n,p:p.pts,w:p.wins||0,d:DEVID,at:Date.now()}),{retain:true,qos:0})}catch(e){}},2500)},
- /* the ranking id = this phone + this name; picks up points this phone already has under that name (other browser / old link) */
- async sync(){const p=PROF.get();if(!p.n)return;const nid=profId(p.n);let changed=false;
-  if(p.id!==nid){const old=p.id;p.id=nid;changed=true;if(old){try{const c=await lbConn();c.publish(LBT+old,'',{retain:true,qos:0})}catch(e){}}}
-  try{const c=await lbConn(),r=await new Promise(res=>{let v=null;const h=(tp,buf)=>{if(String(tp)===LBT+nid){const m=pj(buf);if(m)v=m}};c.on('message',h);c.subscribe(LBT+nid,{qos:0},()=>{});setTimeout(()=>{(c.removeListener||c.off||(()=>{})).call(c,'message',h);try{c.unsubscribe(LBT+nid)}catch(e){}res(v)},1500)});
-   if(r&&+r.p>p.pts){p.pts=Math.min(1e7,+r.p);p.wins=Math.max(p.wins||0,+r.w||0);changed=true}}catch(e){}
-  if(changed)PROF.put(p);else PROF.push()}};
+ _t:null,push(){clearTimeout(PROF._t);PROF._t=setTimeout(()=>{const p=PROF.get();if(!p.n||!(p.pts>0))return;
+  lbPut(p.id,{n:p.n,p:p.pts,w:p.wins||0,d:DEVID,k:MYKEY,at:Date.now()})},1500)},
+ async sync(){let p=PROF.get();if(!p.n)return;PROF.save(p);const id=p.id;let m={};try{m=await lbLoad()}catch(e){}
+  p=PROF.get();if(p.id!==id)return; /* the player changed while we were asking */
+  const x=m[id];
+  if(x&&x.k&&x.k!==MYKEY){p.id=newId();PROF.save(p)} /* old ids came from the phone model: another phone owns this one */
+  else if(x&&x.p>p.pts){p.pts=x.p;p.wins=Math.max(p.wins||0,x.w);PROF.save(p);PROF.ui()}
+  if(!x&&!p.asked){const c=Object.entries(m).filter(([i,r])=>i!==p.id&&r.d===DEVID&&norm(r.n)===norm(p.n)&&r.p>p.pts).sort((a,b)=>b[1].p-a[1].p)[0];if(c)PROF.ask(p.id,c[0],c[1])}
+  PROF.push()},
+ /* the browser forgot this player, or someone with the same name and the same kind of phone: only they can tell */
+ ask(id,rid,r){if($('rkAsk'))return;const d=document.createElement('div');d.id='rkAsk';d.className='rkask';d.setAttribute('role','dialog');
+  d.innerHTML=`<b>فيه ${esc(r.n)} عنده ${ar(r.p)} نقطة. هذا أنت؟</b><div><button class="b-hot" data-y>إيه، رجّع نقاطي</button><button class="b-ghost" data-n>لا، شخص ثاني</button></div>`;
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;d.remove();const p=PROF.get();if(p.id!==id)return;
+   if('y' in b.dataset){p.id=rid;p.pts=(p.pts||0)+r.p;p.wins=(p.wins||0)+r.w;PROF.save(p);PROF.ui();PROF.push();PROF.hi('رجعت نقاطك ✓');if(!$('rankM').classList.contains('hide'))rankOpen()}
+   else{p.asked=1;PROF.save(p)}};document.body.appendChild(d)}};
+/* ---- the ranking store ----
+   Free public servers may wipe what they hold, so the ranking lives in several places at once:
+   all the servers in BROKERS, every visitor's phone (rn-lbc), and LBSEED below. Copies are merged, points never go down,
+   and every visit puts missing rows back on the servers. */
 const LBT='rncombo/lb/v1/';let lbC=null;
+const LBSEED=[['Norah',242],['ريان',65],['رامي',0],['الين',0],['راكان',0],['مريم',0]];
 async function lbConn(){if(lbC&&lbC.connected)return lbC;if(typeof mqtt==='undefined')throw 0;lbC=await mqConnect();return lbC}
-async function lbLoad(){const c=await lbConn(),got={};const h=(tp,buf)=>{if(!String(tp).startsWith(LBT))return;const m=pj(buf);if(m&&m.n&&m.p>0)got[String(tp).slice(LBT.length)]={n:String(m.n).slice(0,14),p:Math.min(1e7,+m.p||0),w:+m.w||0,d:m.d?String(m.d).slice(0,24):''}};
- c.on('message',h);await new Promise(r=>c.subscribe(LBT+'+',{qos:0},()=>r()));await new Promise(r=>setTimeout(r,1800));(c.removeListener||c.off||(()=>{})).call(c,'message',h);try{c.unsubscribe(LBT+'+')}catch(e){}return got}
-function rankOpen(){const M=$('rankM');M.classList.remove('hide');rankMe();$('rkList').innerHTML='<p class="meta">لحظة… نجيب الترتيب</p>';
- lbLoad().catch(()=>({})).then(raw=>{const me=PROF.get();if(me.n&&me.pts>0)raw[me.id]={n:me.n,p:me.pts,w:me.wins||0,d:DEVID};
-  /* one row per person: same phone + same name = one person; old rows without a phone id join the row with the same name */
-  const grp={},legacy=[];for(const[id,x]of Object.entries(raw)){if(!x.d){legacy.push([id,x]);continue}const k=x.d+'|'+norm(x.n);const g=grp[k];if(!g)grp[k]={ids:[id],n:x.n,p:x.p,w:x.w};else{g.ids.push(id);if(x.p>g.p){g.p=x.p;g.w=Math.max(g.w,x.w)}}}
-  for(const[id,x]of legacy){const k=Object.keys(grp).find(k=>norm(grp[k].n)===norm(x.n))||('n|'+norm(x.n));const g=grp[k];if(!g)grp[k]={ids:[id],n:x.n,p:x.p,w:x.w};else{g.ids.push(id);g.p+=x.p;g.w+=x.w}}
-  const all={};for(const k in grp){const g=grp[k],key=g.ids.includes(me.id)?me.id:g.ids[0];all[key]={n:g.n,p:g.p,w:g.w}}
+const lbRow=m=>{if(!m||typeof m!=='object'||!m.n)return null;const p=Math.min(1e7,Math.max(0,Math.floor(+m.p||0)));if(!p)return null;
+ const x={n:String(m.n).slice(0,14),p,w:Math.max(0,+m.w||0),d:m.d?String(m.d).slice(0,24):'',k:m.k?String(m.k).slice(0,24):'',at:+m.at||0};return x};
+const lbMerge=(a,b)=>{if(!a)return b;if(!b)return a;const l=b.at>a.at?b:a;return{n:l.n,p:Math.max(a.p,b.p),w:Math.max(a.w,b.w),d:l.d||a.d||b.d,k:l.k||a.k||b.k,at:Math.max(a.at,b.at)}};
+const lbOkId=id=>/^[a-z0-9]{2,40}$/i.test(id);
+function lbCache(){const o={};try{const c=JSON.parse(localStorage.getItem('rn-lbc')||'{}');for(const id in c){const x=lbRow(c[id]);if(x&&lbOkId(id))o[id]=x}}catch(e){}return o}
+function lbKeep(o){const c=lbCache();for(const id in o)c[id]=lbMerge(c[id],o[id]);const t=Object.fromEntries(Object.entries(c).sort((a,b)=>b[1].p-a[1].p).slice(0,500));try{localStorage.setItem('rn-lbc',JSON.stringify(t))}catch(e){}return t}
+let lbS=null,lbIdle=0;
+async function lbAll(){await netReady;if(typeof mqtt==='undefined')throw 0;
+ clearTimeout(lbIdle);lbIdle=setTimeout(()=>{const o=lbS;lbS=null;(o||[]).forEach(c=>{try{c.end()}catch(e){}})},45000);
+ if(!lbS)lbS=BROKERS.map(([u,auth])=>{try{const c=mqtt.connect(u,{...auth,connectTimeout:6000,reconnectPeriod:12000,clean:true,keepalive:30,clientId:'rn'+Math.random().toString(16).slice(2,12)});c.on('error',()=>{});return c}catch(e){return null}}).filter(Boolean);
+ return lbS}
+const lbSend=(c,id,x)=>{try{c.publish(LBT+id,JSON.stringify(x),{retain:true,qos:0})}catch(e){}};
+async function lbPut(id,x){const m=lbKeep({[id]:x})[id]||x;try{(await lbAll()).forEach(c=>lbSend(c,id,m))}catch(e){}}
+let lbBusy=null;
+function lbLoad(){return lbBusy||(lbBusy=lbLoad1().finally(()=>{lbBusy=null}))}
+async function lbLoad1(){let cs;try{cs=await lbAll()}catch(e){return lbCache()}
+ const fins=[];let first=true;
+ const res=await Promise.all(cs.map(c=>new Promise(done=>{const got={};let sub=false,t=0,end=false;
+  const h=(tp,buf)=>{tp=String(tp);if(!tp.startsWith(LBT))return;const id=tp.slice(LBT.length),x=lbRow(pj(buf));if(x&&lbOkId(id))got[id]=x};
+  const fin=()=>{if(end)return;end=true;clearTimeout(t);if(sub&&first){first=false;setTimeout(()=>fins.forEach(f=>f()),1200)} /* don't wait long for a dead server */
+   (c.removeListener||c.off||(()=>{})).call(c,'message',h);(c.removeListener||c.off||(()=>{})).call(c,'connect',go);try{if(sub)c.unsubscribe(LBT+'+')}catch(e){}done(sub?got:null)};
+  const go=()=>{if(sub)return;c.subscribe(LBT+'+',{qos:0},er=>{if(er||end)return;sub=true;clearTimeout(t);t=setTimeout(fin,1500)})};
+  fins.push(fin);c.on('message',h);t=setTimeout(fin,6500);if(c.connected)go();else c.on('connect',go)})));
+ const all={};res.forEach(g=>{for(const id in g||{})all[id]=lbMerge(all[id],g[id])});const m=lbKeep(all);
+ /* put back what a server lost */
+ res.forEach((g,i)=>{if(!g)return;let k=0;for(const id in m){const a=g[id],b=m[id];if(k<150&&(!a||a.p<b.p)){k++;lbSend(cs[i],id,b)}}});
+ return m}
+/* one row per phone+person, same names allowed. Rows from the first version have no phone in them: they join the row with that name */
+function lbShown(m){const o={},nm={};for(const id in m){const x=m[id];if(x.d)o[id]={n:x.n,p:x.p,w:x.w}}
+ const has=(n,p)=>Object.values(o).some(y=>norm(y.n)===norm(n)&&y.p>=p);
+ for(const id in m){const x=m[id];if(!x.d&&!has(x.n,x.p))o[id]={n:x.n,p:x.p,w:x.w}}
+ const me=PROF.get();if(me.n&&me.pts>0)o[me.id]={n:me.n,p:Math.max(me.pts,(o[me.id]||{p:0}).p),w:me.wins||0};
+ LBSEED.forEach(([n,p],i)=>{if(!has(n,p))o['s-'+i]={n,p,w:0}});return o}
+function rankOpen(){const M=$('rankM');M.classList.remove('hide');rankMe();rankList(lbCache());
+ lbLoad().then(rankList).catch(()=>{})}
+function rankList(m){{const me=PROF.get(),all=lbShown(m);
   const L=Object.entries(all).sort((a,b)=>b[1].p-a[1].p);
   if(!L.length){$('rkList').innerHTML='<p class="meta">ما فيه أحد بالترتيب للحين. العب أونلاين واجمع نقاط وكن أول واحد! 🏆</p>';return}
   const pos=L.findIndex(([id])=>id===me.id);
-  $('rkList').innerHTML=(pos>=0?`<p class="meta" style="margin:0 0 4px">ترتيبك: <b style="color:var(--mint)">#${ar(pos+1)}</b> من ${ar(L.length)} لاعب</p>`:'')+L.slice(0,30).map(([id,x],i)=>{const t=tierOf(x.p);return`<div class="rkrow${id===me.id?' me':''}"><span class="n">${i<3?['🥇','🥈','🥉'][i]:ar(i+1)}</span><span class="nm">${esc(x.n)}</span><span title="${t.name}">${t.em}</span><span class="pt">${ar(x.p)}</span></div>`}).join('')+(pos>=30?`<div class="rkrow me"><span class="n">${ar(pos+1)}</span><span class="nm">${esc(me.n)}</span><span>${tierOf(me.pts).em}</span><span class="pt">${ar(me.pts)}</span></div>`:'')})
- .catch(()=>{$('rkList').innerHTML='<p class="meta">ما قدرنا نجيب الترتيب، تأكد من النت وجرّب مرة ثانية</p>'})}
+  $('rkList').innerHTML=(pos>=0?`<p class="meta" style="margin:0 0 4px">ترتيبك: <b style="color:var(--mint)">#${ar(pos+1)}</b> من ${ar(L.length)} لاعب</p>`:'')+L.slice(0,200).map(([id,x],i)=>{const t=tierOf(x.p);return`<div class="rkrow${id===me.id?' me':''}"><span class="n">${i<3?['🥇','🥈','🥉'][i]:ar(i+1)}</span><span class="nm">${esc(x.n)}</span><span title="${t.name}">${t.em}</span><span class="pt">${ar(x.p)}</span></div>`}).join('')+(pos>=200?`<div class="rkrow me"><span class="n">${ar(pos+1)}</span><span class="nm">${esc(me.n)}</span><span>${tierOf(me.pts).em}</span><span class="pt">${ar(me.pts)}</span></div>`:'')}}
 function rankMe(){const p=PROF.get(),t=tierOf(p.pts),pr=t.next?Math.round((p.pts-t.min)/(t.next[0]-t.min)*100):100;
  $('rkMe').style.setProperty('--tc',t.col);
  $('rkMe').innerHTML=`<div class="rkav" style="--tc:${t.col}">${t.em}</div><div class="rktier" style="--tc:${t.col}">${t.name}</div>
  <div class="rkname"><input id="rkN" maxlength="14" placeholder="اكتب اسمك" value="${esc(p.n||'')}" aria-label="اسمك"><button class="b-hot" id="rkSave" style="min-height:40px">حفظ</button></div>
  <div class="rkbar" style="--tc:${t.col}"><i style="width:${pr}%"></i></div><small class="meta">${t.next?`باقي ${ar(t.next[0]-p.pts)} نقطة وتصير ${t.next[2]} ${t.next[1]}`:'وصلت أعلى تصنيف! 👑'}</small>
  <div class="rkst"><div><b>${ar(p.pts)}</b><small>نقطة</small></div><div><b>${ar(p.wins||0)}</b><small>فوز</small></div><div><b>${ar(p.visits||0)}</b><small>زيارة</small></div></div>`;
- $('rkSave').onclick=()=>{const v=$('rkN').value.trim();if(!v){$('rkN').focus();return}PROF.name(v);rankMe();PROF.hi('تم حفظ اسمك ✓')}}
+ $('rkSave').onclick=()=>{const v=$('rkN').value.trim();if(!v){$('rkN').focus();return}PROF.name(v,true);rankMe();PROF.hi('تم حفظ اسمك ✓')}}
 /* spoken Arabic numbers ("خمسة وعشرين") -> "25" so voice answers match */
 function arNumW(t){const W={صفر:0,واحد:1,واحده:1,احد:1,اثنين:2,اثنان:2,ثنين:2,اثنتين:2,ثلاثه:3,ثلاث:3,تلاته:3,تلات:3,اربعه:4,اربع:4,خمسه:5,خمس:5,سته:6,ست:6,سبعه:7,سبع:7,ثمانيه:8,ثمان:8,ثماني:8,تمانيه:8,تسعه:9,تسع:9,عشره:10,عشر:10,
   احدعش:11,احدعشر:11,اثنعش:12,اثناعشر:12,اثنيعشر:12,عشرين:20,عشرون:20,ثلاثين:30,ثلاثون:30,اربعين:40,اربعون:40,خمسين:50,خمسون:50,ستين:60,ستون:60,سبعين:70,سبعون:70,ثمانين:80,ثمانون:80,تسعين:90,تسعون:90,ميه:100,مئه:100,مائه:100,ميتين:200,مئتين:200,مائتين:200,الف:1000,الفين:2000,الاف:1000,مليون:1e6};
@@ -2150,7 +2201,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='51';
+const APPV='52';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
@@ -2238,10 +2289,10 @@ $('joinF').onsubmit=async e=>{
  let pid;try{pid=sessionStorage.getItem('rn-pid')}catch(e){}
  if(!pid){pid=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('rn-pid',pid)}catch(e){}}
  const ps=await NET.get(`rooms/${code}/players`)||{};let nm=name,i=2;
- {const mine=Object.entries(ps).find(([k,p])=>p&&p.name===name&&(k===pid||p.d===DEVID));if(mine&&mine[0]!==pid){pid=mine[0];try{sessionStorage.setItem('rn-pid',pid)}catch(e){}}}
+ {const mine=Object.entries(ps).find(([k,p])=>p&&p.name===name&&(k===pid||p.d===MYKEY));if(mine&&mine[0]!==pid){pid=mine[0];try{sessionStorage.setItem('rn-pid',pid)}catch(e){}}}
  while(Object.entries(ps).some(([k,p])=>k!==pid&&p&&p.name===nm))nm=name+' '+ar(i++);
  try{localStorage.setItem('rn-name',name)}catch(e){}PROF.name(name);
- await NET.set(`rooms/${code}/players/${pid}`,{name:nm,at:Date.now(),t:tierOf(PROF.get().pts).em,d:DEVID});NET.dropOnLeave(`rooms/${code}/players/${pid}`);
+ await NET.set(`rooms/${code}/players/${pid}`,{name:nm,at:Date.now(),t:tierOf(PROF.get().pts).em,d:MYKEY});NET.dropOnLeave(`rooms/${code}/players/${pid}`);
  $('joinM').classList.add('hide');attachPhone(code,pid,nm,false);
 };
 function phShow(on){if(P&&P.host)on=false;$('phone').classList.toggle('hide',!on);document.body.style.overflow=on?'hidden':'';$('myPh').classList.add('hide')}
@@ -2318,7 +2369,7 @@ function renderHostPlay(){const on=!!(P&&P.host);$('hcMic').classList.toggle('hi
 $('hostPlay').onsubmit=async e=>{e.preventDefault();if(!R||(P&&P.host))return;const name=$('hpName').value.trim().slice(0,14);if(!name){$('hpName').focus();return}
  try{localStorage.setItem('rn-name',name)}catch(x){}PROF.name(name);
  const ps=await NET.get(`rooms/${R.code}/players`)||{};let nm=name,i=2;while(Object.values(ps).some(p=>p&&p.name===nm))nm=name+' '+ar(i++);
- const pid='h'+Math.random().toString(36).slice(2,9);await NET.set(`rooms/${R.code}/players/${pid}`,{name:nm,at:Date.now(),t:tierOf(PROF.get().pts).em,d:DEVID});
+ const pid='h'+Math.random().toString(36).slice(2,9);await NET.set(`rooms/${R.code}/players/${pid}`,{name:nm,at:Date.now(),t:tierOf(PROF.get().pts).em,d:MYKEY});
  attachPhone(R.code,pid,nm,true);renderHostPlay()};
 $('phLeave').onclick=phoneLeave;
 function mySecret(rid){return new Promise(res=>{if(!P)return res(null);const path=`rooms/${P.code}/secret/${P.pid}`;let off=null,done=false,tries=0;
