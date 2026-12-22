@@ -409,6 +409,9 @@ const isRight=(cur,m)=>{if(!cur)return false;const M=sq(m),W=toks(m),nums=W.filt
   return false})};
 const chatLine=(u,m)=>`<b>${esc(u)}</b>: ${esc(m)}`+(S.mode!=='friends'?`<button class="pt" data-n="${esc(u)}" aria-label="أعط ${esc(u)} نقطة">+١</button>`:'');
 let SEL=null;const isBot=n=>String(n).startsWith('🤖');
+/* on the shared host screen: online → only the host's own turn can be played by touch; everyone else plays from their phone */
+const hostCan=n=>S.mode!=='online'||!!(P&&P.host&&P.name===n);
+const notTurn=n=>{if(typeof toast==='function')toast(`هذا دور ${n} — يلعب من جواله ✋`)};
 const players=()=>SEL||roster();
 const roster=()=>S.mode==='online'?(R?R.players.map(p=>p.name):[]):S.players;
 let R=null,P=null,NET=null;
@@ -672,7 +675,7 @@ function newBombRound(){
  if(n===1){G.st=null;arena().innerHTML=`<div class="big win">🏆 ${esc(G.alive[0])}</div><p class="meta">نجا من كل الصناديق! +٣</p><button class="b-hot" id="again">العب مرة ثانية</button>`;addPoint(G.alive[0],3);pub({kind:'info',title:`🏆 ${G.alive[0]}`,text:'نجا من كل الصناديق!'});$('again').onclick=startBomb;return}
  arena().innerHTML=`<p class="meta">باقي ${ar(n)} لاعبين · صندوق واحد ملغوم${S.mode==='online'?' · كل واحد يختار من جواله':''}</p><div class="disp" style="font-size:34px">الدور على: <span class="win" id="bTurn"></span></div><div class="boxes" id="boxes">${Array.from({length:n},(_,i)=>`<button data-b="${i}">${ar(i+1)}</button>`).join('')}</div>`;
  $('bTurn').textContent=G.alive[0];
- $('boxes').onclick=e=>{const b=e.target.closest('[data-b]');if(b)pickBox(+b.dataset.b)};
+ $('boxes').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const n=G.alive&&G.alive[G.turn];if(!hostCan(n)){notTurn(n);return}pickBox(+b.dataset.b)};
  pubBoxes();pubLog('');
 }
 function pickBox(i){
@@ -1172,7 +1175,7 @@ function startLudo(){
  G.chat=(u,m)=>{const L=G.L;const cmd=/^ludo:(roll|t[0-3])$/.exec(m);
   if(!cmd){feed(chatLine(u,m));return}if(L.win||u!==L.pl[L.turn].n)return;
   if(cmd[1]==='roll')ludoRoll();else ludoMove(+cmd[1][1])};
- arena().onclick=e=>{const t=e.target.closest('[data-t]');if(t){ludoMove(+t.dataset.t);return}if(e.target.closest('#lRoll'))ludoRoll();if(e.target.closest('#lAgain'))startLudo()};
+ arena().onclick=e=>{if(e.target.closest('#lAgain')){startLudo();return}const t=e.target.closest('[data-t]'),r=e.target.closest('#lRoll');if(!t&&!r)return;const L=G.L,n=L.pl[L.turn].n;if(L.win||isBot(n))return;if(!hostCan(n)){notTurn(n);return}if(t){ludoMove(+t.dataset.t);return}ludoRoll()};
  ludoRender();
 }
 function ludoCan(p,d){return p===-1?d===6:p+d<=56}
@@ -1219,7 +1222,7 @@ function startXO(){
  const r=players(),n=r.length,i=xoRound%n;xoRound++;
  G={T:{p:[r[i],r[(i+1)%n]],b:Array(9).fill(''),turn:0,win:null,line:null}};
  G.chat=(u,m)=>{const x=/^xo:([0-8])$/.exec(m);if(!x){feed(chatLine(u,m));return}if(!G.T.win&&u===G.T.p[G.T.turn])xoPlay(+x[1])};
- arena().onclick=e=>{const b=e.target.closest('[data-x]');if(b)xoPlay(+b.dataset.x);if(e.target.closest('#xAgain'))startXO()};
+ arena().onclick=e=>{if(e.target.closest('#xAgain')){startXO();return}const b=e.target.closest('[data-x]');if(!b)return;const n=G.T.p[G.T.turn];if(G.T.win||isBot(n))return;if(!hostCan(n)){notTurn(n);return}xoPlay(+b.dataset.x)};
  xoRender();
 }
 function xoPlay(i){
@@ -1254,7 +1257,7 @@ function startBara(){
  arena().onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b,O=G.O;
   if(k==='see')baraSee();else if(k==='hide'){O.i++;baraRender()}else if(k==='ask'){O.phase='ask';baraRender()}
   else if(k==='next'){O.pi++;if(O.pi>=O.pairs.length){O.phase='vote'}baraRender()}else if(k==='vote'){O.phase='vote';baraRender()}
-  else if(k==='count')baraCount();else if(k.startsWith('acc:'))baraAccuse(+k.slice(4));else if(k.startsWith('g:'))baraGuess(+k.slice(2));else if(k==='again')startBara()};
+  else if(k==='count')baraCount();else if(k.startsWith('acc:'))baraAccuse(+k.slice(4));else if(k.startsWith('g:')){const n=O.names[O.out];if(!hostCan(n)){notTurn(n);return}baraGuess(+k.slice(2))}else if(k==='again')startBara()};
  if(S.mode==='online'){
   const m={};R.players.forEach(p=>{const i=names.indexOf(p.name);m[p.pid]={cat,out:i===out,w:i===out?'':w,inG:i>=0}});G.O.rid=sendSecrets(m);
  }
@@ -1514,7 +1517,7 @@ function poolNext(P0){const o=1-P0.sd[P0.turn],mem=P0.pl.map((n,i)=>i).filter(i=
 function poolSt(){const P0=G.Po;return{pl:P0.pl,sd:P0.sd,g:P0.g,turn:P0.turn,b:poolArr(P0.B),moving:P0.moving,over:P0.over,msg:P0.msg,shot:P0.shot,bih:P0.bih,brk:P0.brk,win:P0.win,tid:P0.tid,tl:Math.max(0,P0.dl-Date.now())}}
 function poolVert(el){return(el.clientWidth||innerWidth)<560}
 function poolRender(){
- const P0=G.Po,cur=P0.pl[P0.turn],A=arena(),canShoot=!P0.over&&!P0.moving&&!isBot(cur),s=P0.sd[P0.turn];
+ const P0=G.Po,cur=P0.pl[P0.turn],A=arena(),canShoot=!P0.over&&!P0.moving&&!isBot(cur)&&hostCan(cur),s=P0.sd[P0.turn];
  A.innerHTML=`<div class="disp" style="font-size:24px">${P0.over?'خلصت اللعبة!':P0.moving?'🎱 …':`الدور على: ${esc(cur)} <span id="poT" class="ptm"></span>`}</div>${poolTeams(P0)}<p class="meta pcom" style="margin:0">${esc(P0.msg)}</p><div id="poBox" class="pbox"></div><div id="poX"></div>`;
  const vert=poolVert(A);
  poolUI($('poBox'),()=>G.Po.B,vert,canShoot?{onShoot:o=>poolShoot(o),bih:P0.bih,okHit:poolOkHit(P0,s)}:null);
@@ -1825,7 +1828,7 @@ function bowlSt(){const B0=G.Bo;return{pl:B0.pl,fr:B0.fr,f:B0.f,turn:B0.turn,bal
 function bowlHead(st){return`<div class="disp" style="font-size:22px;margin:0">${st.over?'خلصت اللعبة!':`الدور على: ${esc(st.pl[st.turn])} <span id="boT" class="ptm"></span>`}</div>${playersBar(st.pl,st.pl.map((n,j)=>bowlTotals(st.fr[j]).tot),st.turn,st.over)}
  <p class="meta" style="margin:0">${st.over?'':`الجولة ${ar(Math.min(st.f,BF-1)+1)} من ${ar(BF)} · الرمية ${ar(st.ball)}`}</p>`}
 function bowlRender(){
- const B0=G.Bo,cur=B0.pl[B0.turn],can=!B0.over&&!B0.moving&&!isBot(cur),st=bowlSt();
+ const B0=G.Bo,cur=B0.pl[B0.turn],can=!B0.over&&!B0.moving&&!isBot(cur)&&hostCan(cur),st=bowlSt();
  arena().innerHTML=`${bowlHead(st)}<div class="bwrap"><div class="bstage" id="boW">${bowlDia(B0.pins)}</div></div><p class="meta pcom" style="margin:0">${esc(B0.msg)}</p><p class="meta" style="margin:0;font-size:13px">${can?bowlHint()+(S.mode==='online'?' · أو يرميها من جواله':''):''}</p>${bowlTable(st)}${B0.over?'<button class="b-hot" id="boAgain">بولينق مرة ثانية</button>':''}`;
  const c=bowlCanvas('host');$('boW').appendChild(c);if(can)$('boW').insertAdjacentHTML('beforeend',BHAND);let aim=can?BAIM0():null;const draw=()=>bowlDraw(c,bowlCanvasSt(st),{x:B0.bx,y:BY0},0,null,false,aim);draw();
  if(can)bowlSwipe(c,()=>B0.bx,v=>{B0.bx=v;draw()},sh=>bowlShoot(sh),a=>{aim=a;draw()});
@@ -1971,7 +1974,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='45';
+const APPV='46';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
