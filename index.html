@@ -83,6 +83,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 .logo{font-family:"Playfair Display",serif;font-style:italic;font-weight:800;font-size:34px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
 .logo{flex-direction:column;gap:0;line-height:1}.logo small{font:500 10px/1 Georgia,serif;letter-spacing:.45em;font-style:normal;color:var(--mute);margin-top:2px}
 nav a.l{color:var(--ink);text-decoration:none;font-weight:700;padding:8px}
+.mco{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(720px,100%);margin:12px auto 4px}.mco button{display:flex;align-items:center;gap:10px;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px 14px;min-height:64px;color:var(--ink);font:inherit;font-size:clamp(17px,2.4vw,24px);font-weight:800;cursor:default;transition:.2s}.mco button b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:#2a0807;font-size:18px}.mco button span{flex:1;line-height:1.3}
+.mco.ph button{cursor:pointer;font-size:18px;min-height:58px}.mco.ph button:not(:disabled):active{transform:scale(.97)}.mco button.pick{border-color:var(--mint);background:#5a1d12}.mco button.right{border-color:#5fd38d;background:#1f4d33}.mco button.right b{background:#5fd38d}.mco button.dim{opacity:.45}.mco button.wrong{opacity:1;border-color:#ff8a80;background:#5b1a1a}.mco button:disabled{color:var(--ink)}
+@media(max-width:520px){.mco{grid-template-columns:1fr;gap:8px}.mco button{min-height:54px}}
 .shm{position:fixed;inset:0;z-index:400;background:rgba(10,2,2,.7);display:flex;align-items:flex-end;justify-content:center;padding:12px}.shm .sb{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;width:100%;max-width:460px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .shm .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.shm .sg a,.shm .sg button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--ink);text-decoration:none;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0;min-height:0}.shm .ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:26px;font-weight:800}
 .shm .lk{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 12px;direction:ltr}.shm .lk span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--mute)}
@@ -622,7 +625,7 @@ function runQuiz(id,mode){
  G={id,mode,order,round:0,total:mode==='turns'?Math.min(30,order.length*3):10,cur:null,left:0,locked:false};
  G.chat=(u,m)=>{
   if(!G.cur||G.locked){feed(chatLine(u,m));return}
-  const ok=isRight(G.cur,m);
+  m=mcPick(m);const ok=isRight(G.cur,m);
   if(G.mode==='turns'&&u!==G.who){feed(chatLine(u,hidA(m))+(ok?' <span class="meta">(مو دوره)</span>':''));return}
   if(!leader()){G.tried=G.tried||new Set();if(G.tried.has(u)){feed(chatLine(u,'🤫 جاوب مرة ثانية (ما تنحسب)'));return}G.tried.add(u)}
   feed(chatLine(u,ok?m:hidA(m))+(leader()&&ok?' <span class="ok">✓ صح</span>':!ok?' <span class="meta">✗</span>':''));
@@ -635,24 +638,26 @@ function runQuiz(id,mode){
 function nextQ(){
  if(!G)return;clearInterval(timer);G.tried=new Set();
  if(G.round>=G.total){pub({kind:'info',title:'خلصت الجولة!',text:'شوفوا الشاشة للنقاط'});clearChat();arena().innerHTML=`<div class="big win">خلصت الجولة!</div><p class="meta">شوف لوحة النقاط تحت، أو العب جولة ثانية.</p><button class="b-hot" id="again">جولة ثانية</button>`;$('again').onclick=()=>runQuiz(G.id,G.mode);return}
- G.round++;G.cur=genQ(G.id);G.T=leader()?35:20;G.left=G.T;G.locked=false;const names=roster();
+ G.round++;G.cur=genQ(G.id);if(MC.has(G.id)&&G.cur){const o=mcOpts(G.id,G.cur);G.cur=Object.assign({},G.cur,{opts:o||null})}G.T=leader()?35:20;G.left=G.T;G.locked=false;const names=roster();
  const turns=G.mode==='turns';G.who=turns?G.order[(G.round-1)%G.order.length]:null;
  const manual=S.mode==='friends'||leader();
  const pb=turns?(manual?`<p class="meta">${leader()?'أنت الليدر: اسمع جوابه وقرر':'جاوب صح؟'}</p><div class="pbtns"><button class="b-mint" id="qOk">✓ صح</button><button class="b-hot" id="qNo">✗ غلط</button></div>`:`<p class="meta">${esc(G.who)} يجاوب من جواله، كتابة أو بصوته</p>`)
   :manual?`<p class="meta">${leader()?'أنت الليدر: اسمع واقرأ الأجوبة، واضغط على اللي جاوب صح':'مين جاوب صح أول؟'}</p><div class="pbtns">${names.map((p,i)=>`<button data-p="${i}">${esc(p)}</button>`).join('')}</div>`:`<p class="meta">${S.mode==='online'?'جاوبوا من جوالاتكم':'اكتبوا الجواب في الشات'}</p>`;
- arena().innerHTML=`<p class="meta">سؤال ${ar(G.round)} من ${ar(G.total)} · ${G.cur.hint}</p>${turns?`<div class="disp" style="font-size:30px">السؤال لـ <span class="win">${esc(G.who)}</span></div>`:''}<div class="big" dir="${G.id==='math'?'ltr':'rtl'}" style="${G.cur.q.length>14?'font-size:clamp(30px,6vw,56px)':''}">${esc(G.cur.q)}</div><div class="bar"><i id="tb"></i></div><div id="res" class="meta" style="min-height:28px"></div>${pb}<div class="pbtns"><button class="b-ghost" id="skip">اكشف الجواب</button></div>`;
+ arena().innerHTML=`<p class="meta">سؤال ${ar(G.round)} من ${ar(G.total)} · ${G.cur.hint}</p>${turns?`<div class="disp" style="font-size:30px">السؤال لـ <span class="win">${esc(G.who)}</span></div>`:''}<div class="big" dir="${G.id==='math'?'ltr':'rtl'}" style="${G.cur.q.length>14?'font-size:clamp(30px,6vw,56px)':''}">${esc(G.cur.q)}</div>${G.cur.opts?`<div class="mco">${G.cur.opts.map((o,i)=>`<button data-mo="${i}"><b>${MCN[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`:''}<div class="bar"><i id="tb"></i></div><div id="res" class="meta" style="min-height:28px"></div>${pb}<div class="pbtns"><button class="b-ghost" id="skip">اكشف الجواب</button></div>`;
  arena().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>award(names[b.dataset.p]));
+ arena().querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{if(S.mode==='online'&&P&&P.host&&!G.locked){if(G.tried&&G.tried.has(P.name))return;b.classList.add('pick');onChat(P.name,G.cur.opts[+b.dataset.mo])}});
  if($('qOk'))$('qOk').onclick=()=>award(G.who);if($('qNo'))$('qNo').onclick=()=>reveal(null,'غلط');
  $('skip').onclick=()=>reveal(null);
- pub({kind:'text',q:G.cur.q,hint:G.cur.hint+(leader()?' · جاوب كتابة أو بصوتك':''),ltr:G.id==='math',who:G.who});pubLog(turns?`السؤال لـ ${G.who}`:'');
+ pub({kind:'text',q:G.cur.q,hint:G.cur.hint+(leader()?' · جاوب كتابة أو بصوتك':''),ltr:G.id==='math',who:G.who,opts:G.cur.opts||null});pubLog(turns?`السؤال لـ ${G.who}`:'');
  timer=setInterval(()=>{G.left--;$('tb').style.width=(G.left/G.T*100)+'%';if(G.left<=0)reveal(null)},1000);
 }
 function award(name){if(!G||G.locked)return;addPoint(name);feed(`✓ ${esc(name)} جاب الجواب`,'ok');reveal(name)}
 function reveal(name,why){
  if(!G||G.locked)return;G.locked=true;clearInterval(timer);
  const first=G.mode==='turns'?'جاوب صح':'أول من جاوب';
+ arena().querySelectorAll('[data-mo]').forEach(b=>{const o=G.cur.opts[+b.dataset.mo];b.classList.add(o===G.cur.show?'right':'dim');b.disabled=true});
  $('res').innerHTML=name?`<div class="firstw">🏆 ${first}: ${esc(name)} <small>+١ · الجواب: ${esc(G.cur.show)}</small></div>`:`${why||'انتهى الوقت'} · الجواب: <b>${esc(G.cur.show)}</b>`;
- pub({kind:'text',q:G.cur.q,hint:G.cur.hint,ltr:G.id==='math',who:G.who,done:1,win:name||'',first,ans:G.cur.show});
+ pub({kind:'text',q:G.cur.q,hint:G.cur.hint,ltr:G.id==='math',who:G.who,opts:G.cur.opts||null,done:1,win:name||'',first,ans:G.cur.show});
  pubLog(name?`${name} جابها: ${G.cur.show}`:`الجواب: ${G.cur.show}`);{const g=G;setTimeout(()=>{if(G===g)nextQ()},2600)}
 }
 
@@ -1109,6 +1114,29 @@ const BANKS={
 };
 const BANKC={};
 function bank(id){return BANKC[id]||(BANKC[id]=BANKS[id]?BANKS[id]():[])}
+/* 4 choices for these quizzes (the rest stay typed answers) */
+const MC=new Set(['triv','flag','cap','foot']),MCX={},MCN=['١','٢','٣','٤'];
+function mcIdx(id){if(MCX[id])return MCX[id];const B=bank(id),I={f3:{},l3:{},f2:{},l2:{},f1:{},h:{},all:[]};
+ const add=(m,k,v)=>{(m[k]=m[k]||[]).push(v)};
+ B.forEach(q=>{const w=mcTok(q.q),v=q.show;I.all.push(v);if(w.length>=2){add(I.f2,w.slice(0,2).join(' '),v);add(I.l2,w.slice(-2).join(' '),v)}if(w.length>=4){add(I.f3,w.slice(0,3).join(' '),v);add(I.l3,w.slice(-3).join(' '),v)}if(w.length&&!/^(ما|من|كم|أي|اي|هل|في|متى|وش|كيف|ماذا|أين|وين)$/.test(w[0]))add(I.f1,w[0],v);add(I.h,q.hint,v)});
+ return MCX[id]=I}
+function mcTok(t){return String(t).replace(/[«»"'؟?!.،,:()]/g,' ').trim().split(/\s+/).filter(Boolean)}
+function mcOpts(id,q){
+ const ans=String(q.show),bad=new Set((q.a||[]).concat([ans]).map(norm)),out=[ans];
+ const ok=v=>{v=String(v);const n=norm(v);if(!v||bad.has(n))return false;if(out.some(o=>norm(o)===n))return false;return true};
+ if(/^\d+$/.test(ans)){const n=+ans,sp=n>=1000?8:Math.max(3,Math.round(n*.35));let g=0;while(out.length<4&&g++<200){const d=1+rnd(sp),v=n+(Math.random()<.5?-d:d);if(v>=0&&ok(v))out.push(String(v))}}
+ else{const I=mcIdx(id),w=mcTok(q.q),groups=[];
+  const tight=[];if(w.length>=4)tight.push(I.f3[w.slice(0,3).join(' ')],I.l3[w.slice(-3).join(' ')]);
+  if(w.length>=2)tight.push(I.l2[w.slice(-2).join(' ')],I.f2[w.slice(0,2).join(' ')]);
+  if(w.length&&I.f1[w[0]])tight.push(I.f1[w[0]]);
+  const wc=ans.split(' ').length,al=ans.startsWith('ال'),sc=x=>(x.split(' ').length===wc)+(x.startsWith('ال')===al)+(/^\d+$/.test(x)?-5:0);
+  for(const gr of tight.concat([I.h[q.hint],I.all])){if(!gr||out.length>=4)continue;const c=shuffle([...new Set(gr)].filter(ok));
+   if(tight.includes(gr)&&c.length<2)continue;
+   c.sort((a,b)=>sc(b)-sc(a));
+   for(const v of c){if(out.length>=4)break;if(ok(v))out.push(v)}}}
+ return out.length===4?shuffle(out):null}
+function mcPick(m){const o=G&&G.cur&&G.cur.opts;if(!o)return m;const t=String(m).trim(),n=norm(t);
+ const ex=o.find(x=>norm(x)===n);if(ex)return ex;const d='١٢٣٤'.indexOf(t);const i=d>=0?d:(/^[1-4]$/.test(t)?+t-1:-1);return i>=0?o[i]:m}
 function pickQ(id){
  const B=bank(id);if(!B.length)return null;const key='rn-used-'+id;let used=[];
  try{used=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
@@ -1995,7 +2023,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='47';
+const APPV='48';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
@@ -2174,8 +2202,9 @@ function phoneView(v){
  $('phone').classList.toggle('game',['ludo','xo','pool','bowl'].includes(v.kind));if(P){P.qOpen=(v.kind==='text'||v.kind==='number')&&!v.done&&(!v.who||v.who===P.name);if(P.qOpen)autoStart();else autoStop()}$('phCI').inputMode='text';$('phCI').placeholder='اكتب جوابك أو رسالتك';
  if(v.kind==='text'||v.kind==='number'){
   const num=v.kind==='number';
-  if(v.done){V.innerHTML=`<p class="meta">${esc(v.hint||'')}</p><div class="big" dir="${v.ltr?'ltr':'rtl'}" style="font-size:clamp(24px,6vw,36px);opacity:.75">${esc(v.q||'')}</div>${v.win?`<div class="firstw">🏆 ${esc(v.first||'أول من جاوب')}: ${esc(v.win===P.name?'أنت!':v.win)}<small>الجواب: ${esc(v.ans||'')}</small></div>`:`<p class="disp" style="font-size:22px">الجواب: <span class="win">${esc(v.ans||'')}</span></p>`}`;return}
-  V.innerHTML=`${v.who?(v.who===P.name?'<div class="disp win" style="font-size:30px">سؤالك! جاوب 👇</div>':`<div class="disp" style="font-size:24px">السؤال لـ ${esc(v.who)}</div>`):''}<p class="meta">${esc(v.hint||'')}</p><div class="big" dir="${v.ltr?'ltr':'rtl'}" style="${String(v.q).length>14?'font-size:clamp(26px,7vw,40px)':''}">${esc(v.q||'')}</div><p class="meta">${num?'اكتب رقمك تحت أو قوله':'اكتب جوابك تحت أو قوله'}${auto?' · 🎧 أسمعك الحين':' · اضغط 🎙 أو شغّل 🎧'}</p>`;
+  if(v.done){V.innerHTML=`<p class="meta">${esc(v.hint||'')}</p><div class="big" dir="${v.ltr?'ltr':'rtl'}" style="font-size:clamp(24px,6vw,36px);opacity:.75">${esc(v.q||'')}</div>${v.opts?`<div class="mco ph">${v.opts.map((o,i)=>`<button disabled class="${o===v.ans?'right':'dim'}${P.ansOq===v.q+'|'+(v.who||'')&&P.ansO===String(i)&&o!==v.ans?' wrong':''}"><b>${MCN[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`:''}${v.win?`<div class="firstw">🏆 ${esc(v.first||'أول من جاوب')}: ${esc(v.win===P.name?'أنت!':v.win)}<small>الجواب: ${esc(v.ans||'')}</small></div>`:`<p class="disp" style="font-size:22px">الجواب: <span class="win">${esc(v.ans||'')}</span></p>`}`;return}
+  V.innerHTML=`${v.who?(v.who===P.name?'<div class="disp win" style="font-size:30px">سؤالك! جاوب 👇</div>':`<div class="disp" style="font-size:24px">السؤال لـ ${esc(v.who)}</div>`):''}<p class="meta">${esc(v.hint||'')}</p><div class="big" dir="${v.ltr?'ltr':'rtl'}" style="${String(v.q).length>14?'font-size:clamp(26px,7vw,40px)':''}">${esc(v.q||'')}</div>${v.opts?`<div class="mco ph">${v.opts.map((o,i)=>`<button data-mo="${i}"><b>${MCN[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p class="meta">اختر جوابك 👆 أو قول رقمه</p>`:`<p class="meta">${num?'اكتب رقمك تحت أو قوله':'اكتب جوابك تحت أو قوله'}${auto?' · 🎧 أسمعك الحين':' · اضغط 🎙 أو شغّل 🎧'}</p>`}`;
+  if(v.opts){const mine=v.who&&v.who!==P.name,k=qKey(),done=P.ansQ&&P.ansQ===k;V.querySelectorAll('[data-mo]').forEach(b=>{b.disabled=!!(mine||done);if(done&&P.ansO===b.dataset.mo)b.classList.add('pick');b.onclick=()=>{if(b.disabled)return;P.ansO=b.dataset.mo;P.ansOq=v.q+'|'+(v.who||'');send(v.opts[+b.dataset.mo]);ansLock(true);V.querySelectorAll('[data-mo]').forEach(x=>x.disabled=true);b.classList.add('pick')}})}
   $('phCI').inputMode=num?'numeric':'text';$('phCI').placeholder=num?'رقمك':'جوابك';
   return;
  }
