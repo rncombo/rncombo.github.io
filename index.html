@@ -1120,12 +1120,50 @@ function mcIdx(id){if(MCX[id])return MCX[id];const B=bank(id),I={f3:{},l3:{},f2:
  const add=(m,k,v)=>{(m[k]=m[k]||[]).push(v)};
  B.forEach(q=>{const w=mcTok(q.q),v=q.show;I.all.push(v);if(w.length>=2){add(I.f2,w.slice(0,2).join(' '),v);add(I.l2,w.slice(-2).join(' '),v)}if(w.length>=4){add(I.f3,w.slice(0,3).join(' '),v);add(I.l3,w.slice(-3).join(' '),v)}if(w.length&&!/^(ما|من|كم|أي|اي|هل|في|متى|وش|كيف|ماذا|أين|وين)$/.test(w[0]))add(I.f1,w[0],v);add(I.h,q.hint,v)});
  return MCX[id]=I}
+const REG=`gulf:السعودية,الإمارات,الكويت,قطر,البحرين,عمان,اليمن,العراق
+levant:سوريا,الأردن,لبنان,فلسطين,العراق
+nafr:مصر,السودان,ليبيا,تونس,الجزائر,المغرب,موريتانيا
+arab:السعودية,الإمارات,الكويت,قطر,البحرين,عمان,اليمن,العراق,سوريا,الأردن,لبنان,فلسطين,مصر,السودان,ليبيا,تونس,الجزائر,المغرب,موريتانيا,الصومال,جيبوتي,جزر القمر
+weu:بريطانيا,إنجلترا,اسكتلندا,ويلز,فرنسا,ألمانيا,إيطاليا,إسبانيا,البرتغال,هولندا,بلجيكا,سويسرا,النمسا,أيرلندا,لوكسمبورغ
+micro:موناكو,ليختنشتاين,أندورا,سان مارينو,الفاتيكان,مالطا,لوكسمبورغ,قبرص
+nord:السويد,النرويج,الدنمارك,فنلندا,آيسلندا
+eeu:بولندا,التشيك,سلوفاكيا,المجر,روسيا,أوكرانيا,رومانيا,بلغاريا,بيلاروسيا,مولدوفا,إستونيا,لاتفيا,ليتوانيا
+balk:صربيا,كرواتيا,البوسنة والهرسك,الجبل الأسود,مقدونيا الشمالية,ألبانيا,سلوفينيا,اليونان,قبرص,بلغاريا,رومانيا,تركيا
+eu:بريطانيا,إنجلترا,اسكتلندا,ويلز,فرنسا,ألمانيا,إيطاليا,إسبانيا,البرتغال,هولندا,بلجيكا,سويسرا,النمسا,أيرلندا,السويد,النرويج,الدنمارك,فنلندا,آيسلندا,بولندا,التشيك,سلوفاكيا,المجر,روسيا,أوكرانيا,رومانيا,بلغاريا,صربيا,كرواتيا,البوسنة والهرسك,الجبل الأسود,ألبانيا,سلوفينيا,اليونان,تركيا,بيلاروسيا,إستونيا,لاتفيا,ليتوانيا,مولدوفا,مقدونيا الشمالية,لوكسمبورغ,مالطا,قبرص
+wafr:نيجيريا,غانا,السنغال,ساحل العاج,الكاميرون,مالي,النيجر,بوركينا فاسو,غينيا,غينيا بيساو,سيراليون,ليبيريا,غامبيا,الرأس الأخضر,بنين,توغو,تشاد,الغابون,غينيا الاستوائية
+eafr:كينيا,إثيوبيا,تنزانيا,أوغندا,رواندا,بوروندي,إريتريا,جنوب السودان,الصومال,جيبوتي
+safr:جنوب أفريقيا,أنغولا,زيمبابوي,زامبيا,موزمبيق,مالاوي,ناميبيا,بوتسوانا,ليسوتو,إسواتيني,مدغشقر,موريشيوس,سيشل,جزر القمر,الكونغو الديمقراطية,الكونغو,أفريقيا الوسطى,ساو تومي وبرينسيب
+afr:نيجيريا,غانا,السنغال,ساحل العاج,الكاميرون,مالي,بوركينا فاسو,غينيا,الغابون,كينيا,إثيوبيا,تنزانيا,أوغندا,رواندا,جنوب أفريقيا,أنغولا,زيمبابوي,زامبيا,الكونغو الديمقراطية,الكونغو,توغو,بنين,النيجر,تشاد,مدغشقر,موزمبيق,ناميبيا,بوتسوانا,غامبيا,سيراليون,ليبيريا,الرأس الأخضر,غينيا الاستوائية,مالاوي
+easia:الصين,اليابان,كوريا الجنوبية,كوريا الشمالية,منغوليا
+seasia:تايلاند,فيتنام,ماليزيا,إندونيسيا,الفلبين,سنغافورة,كمبوديا,لاوس,ميانمار,بروناي,تيمور الشرقية
+sasia:الهند,باكستان,بنغلاديش,نيبال,سريلانكا,المالديف,بوتان,أفغانستان
+casia:كازاخستان,أوزبكستان,قيرغيزستان,طاجيكستان,تركمانستان,أذربيجان,جورجيا,أرمينيا,إيران,أفغانستان
+asia:الصين,اليابان,كوريا الجنوبية,كوريا الشمالية,تايلاند,فيتنام,ماليزيا,إندونيسيا,الفلبين,سنغافورة,الهند,باكستان,بنغلاديش,أوزبكستان,كازاخستان,إيران,طاجيكستان,قيرغيزستان,تركمانستان,منغوليا,ميانمار,كمبوديا,سريلانكا,نيبال
+sam:البرازيل,الأرجنتين,تشيلي,بيرو,كولومبيا,فنزويلا,الأوروغواي,باراغواي,الإكوادور,بوليفيا,غيانا,سورينام
+ncam:أمريكا,كندا,المكسيك,كوبا,جامايكا,بنما,كوستاريكا,غواتيمالا,هندوراس,السلفادور,نيكاراغوا,بليز,هايتي,الدومينيكان,جزر البهاما,ترينيداد وتوباغو,باربادوس
+oce:أستراليا,نيوزيلندا,فيجي,بابوا غينيا الجديدة,ساموا,تونغا,فانواتو,جزر سليمان,كيريباتي,توفالو,ناورو,بالاو,جزر مارشال`.split('\n').map(l=>l.split(':')[1].split(','));
+const MCSAME=[['بريطانيا','إنجلترا','اسكتلندا','ويلز','أيرلندا الشمالية'],['روسيا','الاتحاد السوفيتي'],['التشيك','تشيكوسلوفاكيا','سلوفاكيا'],['البوسنة','البوسنة والهرسك'],['صربيا','يوغوسلافيا'],['ألمانيا','ألمانيا الغربية']];
+const REGOF={};REG.forEach(g=>g.forEach(c=>{(REGOF[c]=REGOF[c]||[]).push(g)}));for(const c in REGOF)REGOF[c].sort((a,b)=>a.length-b.length);
+let CAPM=null,CLUBM=null;
+function capMap(){if(CAPM)return CAPM;CAPM={c2k:{},k2c:{}};bank('cap').forEach(q=>{let m=/^عاصمة (.+)؟$/.exec(q.q);if(m){CAPM.c2k[m[1]]=q.show;CAPM.k2c[q.show]=m[1]}m=/^(.+) عاصمة أي دولة؟$/.exec(q.q);if(m){CAPM.c2k[q.show]=m[1];CAPM.k2c[m[1]]=q.show}});return CAPM}
+function clubMap(){if(CLUBM)return CLUBM;const cc={},ci={};bank('foot').forEach(q=>{const m=/^نادي (.+) من أي (دولة|مدينة)؟$/.exec(q.q);if(m)(m[2]==='دولة'?cc:ci)[m[1]]=q.show});CLUBM={city2c:{}};for(const k in ci)if(cc[k])CLUBM.city2c[ci[k]]=cc[k];return CLUBM}
+/* harder wrong choices: same region as the right answer */
+function mcNear(ans,toKey,fromKey,pool){const key=toKey(ans);if(!key||!REGOF[key])return[];const out=[];
+ for(const g of REGOF[key]){const c=shuffle(g.filter(x=>x!==key).map(fromKey).filter(Boolean));const pc=pool?c.filter(x=>pool.has(x)):c;
+  for(const v of (pc.length>=2?pc:c))if(!out.includes(v))out.push(v)}
+ return out}
 function mcTok(t){return String(t).replace(/[«»"'؟?!.،,:()]/g,' ').trim().split(/\s+/).filter(Boolean)}
 function mcOpts(id,q){
  const ans=String(q.show),bad=new Set((q.a||[]).concat([ans]).map(norm)),out=[ans];
- const ok=v=>{v=String(v);const n=norm(v);if(!v||bad.has(n))return false;if(out.some(o=>norm(o)===n))return false;return true};
- if(/^\d+$/.test(ans)){const n=+ans,sp=n>=1000?8:Math.max(3,Math.round(n*.35));let g=0;while(out.length<4&&g++<200){const d=1+rnd(sp),v=n+(Math.random()<.5?-d:d);if(v>=0&&ok(v))out.push(String(v))}}
- else{const I=mcIdx(id),w=mcTok(q.q),groups=[];
+ const sib=new Set();MCSAME.forEach(g=>{if(g.includes(ans))g.forEach(x=>x!==ans&&sib.add(x))});if(ans!=='بريطانيا')sib.add('بريطانيا');
+ const ok=v=>{v=String(v);const n=norm(v);if(!v||bad.has(n)||sib.has(v))return false;if(out.some(o=>norm(o)===n))return false;return true};
+ if(/^\d+$/.test(ans)){const n=+ans,wc=n>=1930&&n<=2030&&/كأس العالم|مونديال/.test(q.q),neg=/درجة|حرارة|تحت الصفر/.test(q.q);let sp=n>=1000?(wc?3:4):Math.max(2,Math.round(n*.2));let g=0;while(out.length<4&&g++<300){if(g%40===0)sp++;const d=(1+rnd(sp))*(wc?4:1),v=n+(Math.random()<.5?-d:d);if((v>=0||neg)&&(wc?v<=2026:true)&&ok(v))out.push(String(v))}}
+ else{const I=mcIdx(id),w=mcTok(q.q),groups=[],pool=new Set(I.all);
+  {let near=[];const cm=capMap(),cl=clubMap();
+   if(REGOF[ans]&&!/مدينة/.test(q.q))near=mcNear(ans,x=>x,x=>x,id==='foot'?pool:null);
+   else if(cm.k2c[ans])near=mcNear(ans,x=>cm.k2c[x],c=>cm.c2k[c]);
+   else if(cl.city2c[ans]){const c=cl.city2c[ans],same=Object.keys(cl.city2c).filter(k=>cl.city2c[k]===c&&k!==ans),reg=REGOF[c]?Object.keys(cl.city2c).filter(k=>k!==ans&&REGOF[c][0].includes(cl.city2c[k])):[];near=shuffle(same).concat(shuffle(reg))}
+   for(const v of near){if(out.length>=4)break;if(ok(v))out.push(v)}}
   const tight=[];if(w.length>=4)tight.push(I.f3[w.slice(0,3).join(' ')],I.l3[w.slice(-3).join(' ')]);
   if(w.length>=2)tight.push(I.l2[w.slice(-2).join(' ')],I.f2[w.slice(0,2).join(' ')]);
   if(w.length&&I.f1[w[0]])tight.push(I.f1[w[0]]);
@@ -2023,7 +2061,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='48';
+const APPV='49';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
