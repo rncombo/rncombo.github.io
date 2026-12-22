@@ -673,11 +673,11 @@ async function lbLoad1(){let cs;try{cs=await lbAll()}catch(e){return lbCache()}
  /* put back what a server lost */
  res.forEach((g,i)=>{if(!g)return;let k=0;for(const id in m){const a=g[id],b=m[id];if(k<150&&(!a||a.p<b.p)){k++;lbSend(cs[i],id,b)}}});
  return m}
-/* one row per phone+person, same names allowed. Rows from the first version have no phone in them: they join the row with that name */
+/* one row per phone+person, same names allowed. Rows from the first version have no phone in them: their points are added to the top row with that name, as before */
 function lbShown(m){const o={},nm={};for(const id in m){const x=m[id];if(x.d)o[id]={n:x.n,p:x.p,w:x.w}}
  const has=(n,p)=>Object.values(o).some(y=>norm(y.n)===norm(n)&&y.p>=p);
- for(const id in m){const x=m[id];if(!x.d&&!has(x.n,x.p))o[id]={n:x.n,p:x.p,w:x.w}}
  const me=PROF.get();if(me.n&&me.pts>0)o[me.id]={n:me.n,p:Math.max(me.pts,(o[me.id]||{p:0}).p),w:me.wins||0};
+ for(const id in m){const x=m[id];if(x.d||id===me.id)continue;const t=Object.values(o).filter(y=>norm(y.n)===norm(x.n)).sort((a,b)=>b.p-a.p)[0];if(t){t.p+=x.p;t.w+=x.w}else o[id]={n:x.n,p:x.p,w:x.w}}
  LBSEED.forEach(([n,p],i)=>{if(!has(n,p))o['s-'+i]={n,p,w:0}});return o}
 function rankOpen(){const M=$('rankM');M.classList.remove('hide');rankMe();rankList(lbCache());
  lbLoad().then(rankList).catch(()=>{})}
@@ -2201,7 +2201,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='52';
+const APPV='53';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
