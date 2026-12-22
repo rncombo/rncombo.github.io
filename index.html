@@ -435,7 +435,9 @@ const isRight=(cur,m)=>{if(!cur)return false;const M=sq(m),W=toks(m),nums=W.filt
 const chatLine=(u,m)=>`<b>${esc(u)}</b>: ${esc(m)}`+(S.mode!=='friends'?`<button class="pt" data-n="${esc(u)}" aria-label="أعط ${esc(u)} نقطة">+١</button>`:'');
 let SEL=null;const isBot=n=>String(n).startsWith('🤖');
 /* on the shared host screen: online → only the host's own turn can be played by touch; everyone else plays from their phone */
-const hostCan=n=>S.mode!=='online'||!!(P&&P.host&&P.name===n);
+/* a player who dropped out (closed the app / lost the net) doesn't freeze the game: the host can play his turn */
+const gone=n=>S.mode==='online'&&typeof R!=='undefined'&&R&&!isBot(n)&&!(P&&P.host&&P.name===n)&&!R.players.some(p=>p.name===n);
+const hostCan=n=>S.mode!=='online'||!!(P&&P.host&&P.name===n)||gone(n);
 const notTurn=n=>{if(typeof toast==='function')toast(`هذا دور ${n} — يلعب من جواله ✋`)};
 const players=()=>SEL||roster();
 const roster=()=>S.mode==='online'?(R?R.players.map(p=>p.name):[]):S.players;
@@ -575,7 +577,12 @@ Object.defineProperty(window,"__rnG",{get:()=>G});Object.defineProperty(window,"
 const arena=()=>$('arena');
 function feed(html,cls){const f=$('feed');const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=html;f.prepend(d);while(f.children.length>60)f.lastChild.remove()}
 function stop(){clearInterval(timer);timer=null;G=null}
-let mpBusy=false;function markPlayed(){try{if(mpBusy||localStorage.getItem('rn-pl')||!window.rnHit)return;mpBusy=true;window.rnHit('site-p').then(()=>{try{localStorage.setItem('rn-pl','1')}catch(x){}}).catch(()=>{}).finally(()=>{mpBusy=false})}catch(e){}}
+/* true only the first time this phone is seen (checked on the server too, so another browser on the same phone doesn't count again) */
+const SEEN='rncombo/seen/v1/';
+async function devOnce(tag){const lk='rn-once-'+tag;try{if(localStorage.getItem(lk)||(tag==='d'&&localStorage.getItem('rn-seen'))||(tag==='p'&&localStorage.getItem('rn-pl'))){localStorage.setItem(lk,'1');return false}}catch(e){}
+ try{const c=await lbConn(),t=SEEN+tag+'/'+DEVID;const had=await new Promise(res=>{let v=false;const h=tp=>{if(String(tp)===t)v=true};c.on('message',h);c.subscribe(t,{qos:0},()=>{});setTimeout(()=>{(c.removeListener||c.off||(()=>{})).call(c,'message',h);try{c.unsubscribe(t)}catch(e){}res(v)},1500)});
+  try{localStorage.setItem(lk,'1')}catch(e){}if(had)return false;c.publish(t,'1',{retain:true,qos:0});return true}catch(e){try{localStorage.setItem(lk,'1')}catch(x){}return true}}
+let mpBusy=false;function markPlayed(){if(mpBusy||!window.rnHit)return;mpBusy=true;devOnce('p').then(n=>{if(n)window.rnHit('site-p').catch(()=>{})}).finally(()=>{mpBusy=false})}
 function openGame(id){
  const g=GAMES.find(x=>x.id===id);stop();
  if(S.mode==='friends'&&!S.players.length){$('setup').scrollIntoView({behavior:'smooth'});$('pName').focus();return}
@@ -589,6 +596,13 @@ $('stClose').onclick=()=>{stop();SEL=null;pub({kind:'wait'});$('stage').classLis
 const ansOpen=()=>!!(G&&((G.cur&&!G.locked)||(G.guesses&&!G.done)));
 const hidA=(m)=>S.mode!=='stream'&&!leader()&&ansOpen()?'🤫 جاوب':m;
 /* ---- player profile & ranking: the device remembers you; points you win in rooms count toward your tier ---- */
+/* one id per phone: built from things that stay the same on that phone in any browser */
+const DEVID=(()=>{try{const n=navigator,sc=screen,ua=n.userAgent||'';
+ const os=((ua.match(/(?:iPhone|iPad|iPod)[^)]*?OS [\d_]+|Android [\d.]+(?:; [^;)]+)?|Windows NT [\d.]+|Mac OS X [\d_.]+|CrOS [^)]*|Linux [^;)]*/)||[''])[0]).replace(/; wv$/,'');
+ const str=[os,n.platform||'',Math.min(sc.width,sc.height),Math.max(sc.width,sc.height),window.devicePixelRatio||1,(Intl.DateTimeFormat().resolvedOptions().timeZone||''),n.hardwareConcurrency||0,n.maxTouchPoints||0].join('|');
+ let a=5381,b=7;for(let i=0;i<str.length;i++){a=((a*33)^str.charCodeAt(i))>>>0;b=(b*31+str.charCodeAt(i))>>>0}return a.toString(36)+b.toString(36)}catch(e){return 'x'+Math.random().toString(36).slice(2,10)}})();
+const hid=t=>{let a=5381,b=7;t=String(t);for(let i=0;i<t.length;i++){a=((a*33)^t.charCodeAt(i))>>>0;b=(b*31+t.charCodeAt(i))>>>0}return a.toString(36)+b.toString(36)};
+const profId=n=>'f'+hid(DEVID+'|'+norm(n));
 const TIERS=[[0,'مبتدئ','🥚','#b9a58c'],[20,'برونزي','🥉','#cd7f32'],[100,'فضي','🥈','#d8dde3'],[300,'ذهبي','🥇','#f3c94e'],[800,'ماسي','💎','#6fd3ff'],[2000,'أسطورة','👑','#ff9b3d']];
 const tierOf=p=>{let t=TIERS[0],nx=null;for(let i=0;i<TIERS.length;i++)if(p>=TIERS[i][0]){t=TIERS[i];nx=TIERS[i+1]||null}return{min:t[0],name:t[1],em:t[2],col:t[3],next:nx}};
 const PROF={
@@ -596,16 +610,27 @@ const PROF={
   try{const n=localStorage.getItem('rn-name');if(n&&!p.n)p.n=n}catch(e){}return p},
  put(p){try{localStorage.setItem('rn-prof',JSON.stringify(p));if(p.n)localStorage.setItem('rn-name',p.n)}catch(e){}PROF.ui();PROF.push()},
  add(n){if(!(n>0))return;const p=PROF.get(),before=tierOf(p.pts);p.pts+=n;if(n>=3)p.wins=(p.wins||0)+1;PROF.put(p);const after=tierOf(p.pts);if(after.name!==before.name)PROF.hi(`🎉 مبروك! صرت ${after.em} ${after.name}`)},
- name(n){n=String(n||'').trim().slice(0,14);if(!n)return;const p=PROF.get();if(p.n!==n){p.n=n;PROF.put(p)}},
+ name(n){n=String(n||'').trim().slice(0,14);if(!n)return;const p=PROF.get();if(p.n!==n){p.n=n;try{localStorage.setItem('rn-prof',JSON.stringify(p));localStorage.setItem('rn-name',n)}catch(e){}PROF.ui();PROF.sync()}},
  ui(){const p=PROF.get(),t=tierOf(p.pts),el=$('rankMe');if(el)el.innerHTML=p.n?`${t.em}<span class="nt"> ${t.name}</span>`:'<span class="nt">التصنيف</span>';const b=$('rankBtn');if(b)b.style.whiteSpace='nowrap'},
  hi(txt){const d=document.createElement('div');d.className='rkhi';d.textContent=txt;document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0'},3200);setTimeout(()=>d.remove(),3800)},
- _t:null,push(){clearTimeout(PROF._t);PROF._t=setTimeout(async()=>{const p=PROF.get();if(!p.n||!(p.pts>0))return;try{const c=await lbConn();c.publish(LBT+p.id,JSON.stringify({n:p.n,p:p.pts,w:p.wins||0,at:Date.now()}),{retain:true,qos:0})}catch(e){}},2500)}};
+ _t:null,push(){clearTimeout(PROF._t);PROF._t=setTimeout(async()=>{const p=PROF.get();if(!p.n||!(p.pts>0)||!String(p.id).startsWith('f'))return;try{const c=await lbConn();c.publish(LBT+p.id,JSON.stringify({n:p.n,p:p.pts,w:p.wins||0,d:DEVID,at:Date.now()}),{retain:true,qos:0})}catch(e){}},2500)},
+ /* the ranking id = this phone + this name; picks up points this phone already has under that name (other browser / old link) */
+ async sync(){const p=PROF.get();if(!p.n)return;const nid=profId(p.n);let changed=false;
+  if(p.id!==nid){const old=p.id;p.id=nid;changed=true;if(old){try{const c=await lbConn();c.publish(LBT+old,'',{retain:true,qos:0})}catch(e){}}}
+  try{const c=await lbConn(),r=await new Promise(res=>{let v=null;const h=(tp,buf)=>{if(String(tp)===LBT+nid){const m=pj(buf);if(m)v=m}};c.on('message',h);c.subscribe(LBT+nid,{qos:0},()=>{});setTimeout(()=>{(c.removeListener||c.off||(()=>{})).call(c,'message',h);try{c.unsubscribe(LBT+nid)}catch(e){}res(v)},1500)});
+   if(r&&+r.p>p.pts){p.pts=Math.min(1e7,+r.p);p.wins=Math.max(p.wins||0,+r.w||0);changed=true}}catch(e){}
+  if(changed)PROF.put(p);else PROF.push()}};
 const LBT='rncombo/lb/v1/';let lbC=null;
 async function lbConn(){if(lbC&&lbC.connected)return lbC;if(typeof mqtt==='undefined')throw 0;lbC=await mqConnect();return lbC}
-async function lbLoad(){const c=await lbConn(),got={};const h=(tp,buf)=>{if(!String(tp).startsWith(LBT))return;const m=pj(buf);if(m&&m.n&&m.p>0)got[String(tp).slice(LBT.length)]={n:String(m.n).slice(0,14),p:Math.min(1e7,+m.p||0),w:+m.w||0}};
- c.on('message',h);await new Promise(r=>c.subscribe(LBT+'+',{qos:0},()=>r()));await new Promise(r=>setTimeout(r,1800));c.removeListener('message',h);try{c.unsubscribe(LBT+'+')}catch(e){}return got}
+async function lbLoad(){const c=await lbConn(),got={};const h=(tp,buf)=>{if(!String(tp).startsWith(LBT))return;const m=pj(buf);if(m&&m.n&&m.p>0)got[String(tp).slice(LBT.length)]={n:String(m.n).slice(0,14),p:Math.min(1e7,+m.p||0),w:+m.w||0,d:m.d?String(m.d).slice(0,24):''}};
+ c.on('message',h);await new Promise(r=>c.subscribe(LBT+'+',{qos:0},()=>r()));await new Promise(r=>setTimeout(r,1800));(c.removeListener||c.off||(()=>{})).call(c,'message',h);try{c.unsubscribe(LBT+'+')}catch(e){}return got}
 function rankOpen(){const M=$('rankM');M.classList.remove('hide');rankMe();$('rkList').innerHTML='<p class="meta">لحظة… نجيب الترتيب</p>';
- lbLoad().catch(()=>({})).then(all=>{const me=PROF.get();if(me.n&&me.pts>0)all[me.id]={n:me.n,p:me.pts,w:me.wins||0};const L=Object.entries(all).sort((a,b)=>b[1].p-a[1].p);
+ lbLoad().catch(()=>({})).then(raw=>{const me=PROF.get();if(me.n&&me.pts>0)raw[me.id]={n:me.n,p:me.pts,w:me.wins||0,d:DEVID};
+  /* one row per person: same phone + same name = one person; old rows without a phone id join the row with the same name */
+  const grp={},legacy=[];for(const[id,x]of Object.entries(raw)){if(!x.d){legacy.push([id,x]);continue}const k=x.d+'|'+norm(x.n);const g=grp[k];if(!g)grp[k]={ids:[id],n:x.n,p:x.p,w:x.w};else{g.ids.push(id);if(x.p>g.p){g.p=x.p;g.w=Math.max(g.w,x.w)}}}
+  for(const[id,x]of legacy){const k=Object.keys(grp).find(k=>norm(grp[k].n)===norm(x.n))||('n|'+norm(x.n));const g=grp[k];if(!g)grp[k]={ids:[id],n:x.n,p:x.p,w:x.w};else{g.ids.push(id);g.p+=x.p;g.w+=x.w}}
+  const all={};for(const k in grp){const g=grp[k],key=g.ids.includes(me.id)?me.id:g.ids[0];all[key]={n:g.n,p:g.p,w:g.w}}
+  const L=Object.entries(all).sort((a,b)=>b[1].p-a[1].p);
   if(!L.length){$('rkList').innerHTML='<p class="meta">ما فيه أحد بالترتيب للحين. العب أونلاين واجمع نقاط وكن أول واحد! 🏆</p>';return}
   const pos=L.findIndex(([id])=>id===me.id);
   $('rkList').innerHTML=(pos>=0?`<p class="meta" style="margin:0 0 4px">ترتيبك: <b style="color:var(--mint)">#${ar(pos+1)}</b> من ${ar(L.length)} لاعب</p>`:'')+L.slice(0,30).map(([id,x],i)=>{const t=tierOf(x.p);return`<div class="rkrow${id===me.id?' me':''}"><span class="n">${i<3?['🥇','🥈','🥉'][i]:ar(i+1)}</span><span class="nm">${esc(x.n)}</span><span title="${t.name}">${t.em}</span><span class="pt">${ar(x.p)}</span></div>`}).join('')+(pos>=30?`<div class="rkrow me"><span class="n">${ar(pos+1)}</span><span class="nm">${esc(me.n)}</span><span>${tierOf(me.pts).em}</span><span class="pt">${ar(me.pts)}</span></div>`:'')})
@@ -1357,11 +1382,12 @@ function ludoBot(){const L=G.L,j=L.side!=null?L.side:L.turn,ci=L.pl[j].ci,pos=L.
 function ludoRender(){
  const L=G.L,cur=L.pl[L.turn],online=S.mode==='online';
  const ctl=L.win?`<div class="big win" style="font-size:clamp(34px,7vw,56px)">🏆 ${esc(L.win)}</div><button class="b-hot" id="lAgain">لودو مرة ثانية</button>`
-  :L.phase==='roll'?`<button class="b-hot" id="lRoll" style="font-size:20px">🎲 ${online?'ارمِ عن':'ارمِ يا'} ${esc(cur.n)}</button>${online?'<p class="meta" style="margin:0">أو يرميها من جواله</p>':''}`
+  :L.phase==='roll'?`<button class="b-hot" id="lRoll" style="font-size:20px">🎲 ${online?'ارمِ عن':'ارمِ يا'} ${esc(cur.n)}</button>${gone(cur.n)?`<p class="meta" style="margin:0">📴 ${esc(cur.n)} طلع من الغرفة — اللعبة مكملة، ارمِ عنه أو يرمي تلقائي بعد ١٥ ثانية، ولو رجع يكمل دوره</p>`:online?'<p class="meta" style="margin:0">أو يرميها من جواله</p>':''}`
   :L.phase==='move'?`<p class="meta" style="margin:0">${esc(cur.n)} يختار القطعة اللي تلمع</p>`:'';
  arena().innerHTML=`${ludoBoard(L,true)}${ludoBar(L)}<div style="display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap"><span class="dice" style="color:${LC[cur.ci].c}">${L.dice?DF[L.dice-1]:'🎲'}</span><div><div class="disp" style="font-size:24px">الدور على: <span style="color:${LC[cur.ci].c}">${esc(cur.n)}</span></div><p class="meta" style="margin:2px 0 0">${esc(L.msg||'')}</p></div></div>${ctl}`;
  ludoAnim(arena(),L);ludoHit(arena(),L);ludoDice(arena(),L);pub({kind:'ludo',L});
  if(!L.win&&isBot(cur.n)){const g=G;if(L.phase==='roll')setTimeout(()=>{if(G===g&&L.phase==='roll')ludoRoll()},550);else if(L.phase==='move')setTimeout(()=>{if(G===g&&L.phase==='move')ludoMove(ludoBot())},450)}
+ else if(!L.win&&gone(cur.n)&&(L.phase==='roll'||L.phase==='move')){const g=G,ph=L.phase,tn=L.turn,key=L.rid+ph+tn;clearTimeout(L._gt);L._gt=setTimeout(()=>{if(G!==g||L.phase!==ph||L.turn!==tn||!gone(cur.n))return;if(ph==='roll')ludoRoll();else ludoMove(ludoBot())},15000)}
 }
 
 /* ================= x-o ================= */
@@ -2124,7 +2150,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='50';
+const APPV='51';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
@@ -2163,7 +2189,7 @@ async function createRoom(){
  $('mkRoom').disabled=false;
  R={code,players:[],seen:{},offs:[],chat:[]};
  wake(true);await NET.set('rooms/'+code,{meta:{at:Date.now(),v:APPV},view:{kind:'wait',id:'0'},scores:S.scores});
- R.offs.push(NET.on(`rooms/${code}/players`,v=>{R.players=Object.entries(v||{}).map(([pid,p])=>({pid,name:String((p&&p.name)||'').slice(0,16),t:String((p&&p.t)||'').slice(0,4)})).filter(p=>p.name);renderRoom()}));
+ R.offs.push(NET.on(`rooms/${code}/players`,v=>{R.players=Object.entries(v||{}).map(([pid,p])=>({pid,name:String((p&&p.name)||'').slice(0,16),t:String((p&&p.t)||'').slice(0,4)})).filter(p=>p.name);renderRoom();if(G&&G.L&&!G.L.win&&G.L.phase!=='anim')ludoRender()}));
  R.offs.push(NET.on(`rooms/${code}/in`,v=>{for(const[pid,x]of Object.entries(v||{})){if(!x)continue;const sk=R.seen[pid]||(R.seen[pid]=[]);if(sk.includes(x.k))continue;sk.push(x.k);if(sk.length>40)sk.shift();if(x.v==='sec?'){if(R.sec&&R.sec[pid])NET.set(`rooms/${R.code}/secret/${pid}`,R.sec[pid]);continue}const p=R.players.find(q=>q.pid===pid);if(p)onChat(p.name,String(x.v).slice(0,60))}}));
  renderRoom();renderVoice();renderHostPlay();
 }
@@ -2183,7 +2209,8 @@ function renderRoom(){
 
 $('rankBtn').onclick=rankOpen;$('rkClose').onclick=()=>$('rankM').classList.add('hide');$('rankM').onclick=e=>{if(e.target.id==='rankM')$('rankM').classList.add('hide')};
 (()=>{const p=PROF.get();let first=false;try{first=!sessionStorage.getItem('rn-vis');sessionStorage.setItem('rn-vis','1')}catch(e){}
- if(first){p.visits=(p.visits||0)+1;try{localStorage.setItem('rn-prof',JSON.stringify(p))}catch(e){}if(p.n&&p.visits>1){const t=tierOf(p.pts);setTimeout(()=>PROF.hi(`هلا ${p.n} 👋 تصنيفك ${t.em} ${t.name}`),1200)}PROF.push()}
+ if(first){p.visits=(p.visits||0)+1;try{localStorage.setItem('rn-prof',JSON.stringify(p))}catch(e){}if(p.n&&p.visits>1){const t=tierOf(p.pts);setTimeout(()=>PROF.hi(`هلا ${p.n} 👋 تصنيفك ${t.em} ${t.name}`),1200)}}
+ PROF.sync();
  PROF.ui()})();
 $('mkRoom').onclick=createRoom;try{$('hpName').value=localStorage.getItem('rn-name')||''}catch(e){}$('endRoom').onclick=closeRoom;
 
@@ -2211,9 +2238,10 @@ $('joinF').onsubmit=async e=>{
  let pid;try{pid=sessionStorage.getItem('rn-pid')}catch(e){}
  if(!pid){pid=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('rn-pid',pid)}catch(e){}}
  const ps=await NET.get(`rooms/${code}/players`)||{};let nm=name,i=2;
+ {const mine=Object.entries(ps).find(([k,p])=>p&&p.name===name&&(k===pid||p.d===DEVID));if(mine&&mine[0]!==pid){pid=mine[0];try{sessionStorage.setItem('rn-pid',pid)}catch(e){}}}
  while(Object.entries(ps).some(([k,p])=>k!==pid&&p&&p.name===nm))nm=name+' '+ar(i++);
  try{localStorage.setItem('rn-name',name)}catch(e){}PROF.name(name);
- await NET.set(`rooms/${code}/players/${pid}`,{name:nm,at:Date.now(),t:tierOf(PROF.get().pts).em});NET.dropOnLeave(`rooms/${code}/players/${pid}`);
+ await NET.set(`rooms/${code}/players/${pid}`,{name:nm,at:Date.now(),t:tierOf(PROF.get().pts).em,d:DEVID});NET.dropOnLeave(`rooms/${code}/players/${pid}`);
  $('joinM').classList.add('hide');attachPhone(code,pid,nm,false);
 };
 function phShow(on){if(P&&P.host)on=false;$('phone').classList.toggle('hide',!on);document.body.style.overflow=on?'hidden':'';$('myPh').classList.add('hide')}
@@ -2290,7 +2318,7 @@ function renderHostPlay(){const on=!!(P&&P.host);$('hcMic').classList.toggle('hi
 $('hostPlay').onsubmit=async e=>{e.preventDefault();if(!R||(P&&P.host))return;const name=$('hpName').value.trim().slice(0,14);if(!name){$('hpName').focus();return}
  try{localStorage.setItem('rn-name',name)}catch(x){}PROF.name(name);
  const ps=await NET.get(`rooms/${R.code}/players`)||{};let nm=name,i=2;while(Object.values(ps).some(p=>p&&p.name===nm))nm=name+' '+ar(i++);
- const pid='h'+Math.random().toString(36).slice(2,9);await NET.set(`rooms/${R.code}/players/${pid}`,{name:nm,at:Date.now(),t:tierOf(PROF.get().pts).em});
+ const pid='h'+Math.random().toString(36).slice(2,9);await NET.set(`rooms/${R.code}/players/${pid}`,{name:nm,at:Date.now(),t:tierOf(PROF.get().pts).em,d:DEVID});
  attachPhone(R.code,pid,nm,true);renderHostPlay()};
 $('phLeave').onclick=phoneLeave;
 function mySecret(rid){return new Promise(res=>{if(!P)return res(null);const path=`rooms/${P.code}/secret/${P.pid}`;let off=null,done=false,tries=0;
@@ -2551,7 +2579,7 @@ function gateShow(on){$('gate').classList.toggle('hide',!on);document.body.class
 async function gateInit(){
  if(!LIC_ON)return;
  const q=new URLSearchParams(location.search);
- LIC.ab('hit','site-o').catch(()=>{});try{if(!localStorage.getItem('rn-seen')){localStorage.setItem('rn-seen','1');LIC.ab('hit','site-d').catch(()=>{})}}catch(e){}
+ LIC.ab('hit','site-o').catch(()=>{});devOnce('d').then(n=>{if(n)LIC.ab('hit','site-d').catch(()=>{})});
  if(q.has('admin')){adminOpen();return}
  if(LIC.owner()){if(await LIC.ownCheck()){ownRefresh();return}ownRefresh()}
  const k=q.get('k');if(k){gateShow(true);$('gCode').value=k;$('gForm').requestSubmit();return}
