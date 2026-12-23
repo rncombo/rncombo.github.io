@@ -6,6 +6,13 @@
 <title>RN Combo | ألعاب السهرة والبث</title>
 <meta name="description" content="١٨ لعبة جماعية بالعربي: لودو، بولينق، بلياردو، برا السالفة وآلاف الأسئلة. العبوها من جوالاتكم بالمجلس أو أونلاين بالرمز 🎮🔥">
 <meta name="theme-color" content="#470d0b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RN COMBO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="canonical" href="https://rncombo.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RN COMBO">
@@ -83,6 +90,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 .logo{font-family:"Playfair Display",serif;font-style:italic;font-weight:800;font-size:34px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
 .logo{flex-direction:column;gap:0;line-height:1}.logo small{font:500 10px/1 Georgia,serif;letter-spacing:.45em;font-style:normal;color:var(--mute);margin-top:2px}
 nav a.l{color:var(--ink);text-decoration:none;font-weight:700;padding:8px}
+.apptip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:390;background:var(--card);border:1px solid var(--mint);border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);max-width:520px;margin:0 auto;animation:tipIn .4s ease}.apptip img{width:48px;height:48px;border-radius:12px;flex:none}.apptip p{margin:0;flex:1;font-size:14px;line-height:1.5}.apptip b{color:var(--mint)}.apptip .x{background:none;border:0;color:var(--mute);font-size:20px;min-height:0;padding:4px;cursor:pointer}@keyframes tipIn{from{transform:translateY(30px);opacity:0}}
+.appst{display:grid;gap:10px;text-align:start;margin:12px 0}.appst div{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:700}.appst i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--mint);color:#2a0807;display:grid;place-items:center;font-weight:800}
 .tmv{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0;font-weight:800;font-size:18px}.tmv span{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:6px}.tmv i{display:inline-block;width:14px;height:14px;border-radius:50%}.tmv b{color:var(--mint)}
 .mco{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(720px,100%);margin:12px auto 4px}.mco button{display:flex;align-items:center;gap:10px;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px 14px;min-height:64px;color:var(--ink);font:inherit;font-size:clamp(17px,2.4vw,24px);font-weight:800;cursor:default;transition:.2s}.mco button b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:#2a0807;font-size:18px}.mco button span{flex:1;line-height:1.3}
 .mco.ph button{cursor:pointer;font-size:18px;min-height:58px}.mco.ph button:not(:disabled):active{transform:scale(.97)}.mco button.pick{border-color:var(--mint);background:#5a1d12}.mco button.right{border-color:#5fd38d;background:#1f4d33}.mco button.right b{background:#5fd38d}.mco button.dim{opacity:.45}.mco button.wrong{opacity:1;border-color:#ff8a80;background:#5b1a1a}.mco button:disabled{color:var(--ink)}
@@ -225,7 +234,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <div><b>٣</b><h3>تابع النقاط</h3><p>النقاط تتجمع من لعبة للثانية، وآخر السهرة يطلع البطل.</p></div>
   </div>
 </div></section>
-<footer><div class="wrap"><span>RN COMBO · PLAY . LEARN . WIN</span><button class="b-ghost shareBtn" id="footShare" style="min-height:40px;padding:4px 14px">📤 شارك الموقع مع أصحابك</button></div></footer>
+<footer><div class="wrap"><span>RN COMBO · PLAY . LEARN . WIN</span><button class="b-ghost shareBtn" id="footShare" style="min-height:40px;padding:4px 14px">📤 شارك الموقع مع أصحابك</button><button class="b-ghost" id="footApp" style="min-height:40px;padding:4px 14px">📲 نزّل التطبيق</button></div></footer>
 
 <style>
 #stage{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;display:flex;flex-direction:column}
@@ -519,7 +528,7 @@ const GAMES=[
  {id:'near',t:'مين الأقرب؟',c:'#5e1d19',ico:'≈',tags:['تخمين','للبث','لأي عدد'],d:'سؤال جوابه رقم، مثل طول برج خليفة. كل واحد يرسل تخمينه بدون ما يشوفه الباقين، واللي تخمينه أقرب للجواب ياخذ نقطتين.'},
  {id:'wheel',t:'عجلة الحظ',c:'#7a1f17',ico:'🎡',tags:['حظ','للبث','لأي عدد'],d:'العجلة فيها أسماء اللاعبين، دوّرها وتختار لكم فائز أو ضحية. في البث يدخلها الشات بكتابة «دخول».'},
  {id:'bomb',t:'الصندوق الملغوم',c:'#6b2a12',ico:'💣',tags:['إقصاء','مع أصحابك','٢ وأكثر'],d:'فيه صندوق لكل لاعب، وواحد منها ملغوم. كل واحد يفتح صندوق بدوره، واللي يفتح الملغوم يطلع. آخر واحد يبقى يفوز.'},
- {id:'spy',t:'مين الجاسوس؟',c:'#8c2a1f',ico:'🕵️',tags:['جماعية','مع أصحابك','٣ وأكثر'],d:'الكل يشوف نفس الكلمة إلا الجاسوس. تسألون بعض لمدة ٣ دقايق وتحاولون تكشفونه، وهو يحاول يفهم الكلمة من أسئلتكم.'}
+ {id:'spy',t:'مين الجاسوس؟',c:'#8c2a1f',ico:'🕵️',tags:['جماعية','مع أصحابك','٣ وأكثر'],d:'الكل يشوف نفس الكلمة إلا الجاسوس. تسألون بعض لمدة ٣ دقايق، وبعدها تصوّتون على الجاسوس. إذا كشفتوه، عنده فرصة يخمّن الكلمة ويفوز.'}
 ];
 
 
@@ -855,7 +864,10 @@ function sendSecrets(map){const rid=Date.now().toString(36)+rnd(1e6).toString(36
 /* spy */
 function startSpy(){
  if(needFriends(3))return;
- const names=players(),[cat,,word]=pickWord();G={cat,word,names,spy:rnd(names.length),i:0};
+ const names=players(),[cat,items,word]=pickWord();G={cat,items,word,names,spy:rnd(names.length),i:0,ph:'show',votes:{},opts:null,res:null};
+ G.chat=(u,m)=>{const x=/^spy:(v|g):(\d+)$/.exec(m);if(!x){feed(chatLine(u,m));return}
+  if(x[1]==='v'&&G.ph==='vote'&&G.names.includes(u)){const t=+x[2];if(G.names[t]&&G.names[t]!==u){G.votes[u]=t;spyRender()}}
+  if(x[1]==='g'&&G.ph==='guess'&&u===G.names[G.spy])spyGuess(+x[2])};
  if(S.mode==='online'){
   const m={};R.players.forEach(p=>{const sp=p.name===names[G.spy];m[p.pid]={cat,spy:sp,w:sp?'':G.word,inG:names.includes(p.name)}});
   const rid=sendSecrets(m);pub({kind:'spy',cat,rid});
@@ -875,16 +887,32 @@ function spyPass(){
  };
 }
 function spyPlay(){
- let left=180;const first=G.names[rnd(G.names.length)];
- arena().innerHTML=`<div class="disp" style="font-size:34px">ابدأوا الأسئلة!</div><p class="meta">يبدأ <b>${esc(first)}</b> ويسأل أي واحد سؤال عن الكلمة.</p><div class="big" id="sT">٣:٠٠</div><button class="b-hot" id="rev">اكشف الجاسوس</button>`;
+ let left=180;const first=G.names[rnd(G.names.length)];G.ph='ask';
+ arena().innerHTML=`<div class="disp" style="font-size:34px">ابدأوا الأسئلة!</div><p class="meta">يبدأ <b>${esc(first)}</b> ويسأل أي واحد سؤال عن الكلمة.</p><div class="big" id="sT">٣:٠٠</div><button class="b-hot" id="goV">🗳️ خلصنا، صوّتوا</button>`;
  pubLog(`يبدأ ${first} بالأسئلة`);
- timer=setInterval(()=>{left--;$('sT').textContent=ar(Math.floor(left/60))+':'+ar(String(left%60).padStart(2,'0'));if(left<=0){clearInterval(timer);$('sT').textContent='صوّتوا!'}},1000);
- $('rev').onclick=()=>{clearInterval(timer);const s=G.names[G.spy];
-  pub({kind:'info',title:`الجاسوس: ${s}`,text:`الكلمة كانت: ${G.word}`});
-  arena().innerHTML=`<p class="meta">الكلمة كانت: <b>${esc(G.word)}</b></p><div class="big">${esc(s)}</div><p class="meta">هو الجاسوس! كشفتوه؟</p><div class="pbtns"><button class="b-mint" id="caught">إيه، كشفناه (+١ للكل)</button><button class="b-hot" id="escaped">لا، فلت (+٣ له)</button></div>`;
-  $('caught').onclick=()=>{G.names.forEach((p,i)=>i!==G.spy&&addPoint(p));startSpy()};
-  $('escaped').onclick=()=>{addPoint(s,3);startSpy()};
- };
+ const g=G;timer=setInterval(()=>{if(G!==g){clearInterval(timer);return}left--;const e=$('sT');if(e)e.textContent=ar(Math.floor(left/60))+':'+ar(String(left%60).padStart(2,'0'));if(left<=0){clearInterval(timer);spyVote()}},1000);
+ $('goV').onclick=()=>{clearInterval(timer);spyVote()};
+}
+function spyVote(){G.ph='vote';G.votes={};spyRender()}
+function spyCount(){const tally=G.names.map(()=>0);Object.values(G.votes).forEach(t=>tally[t]++);const mx=Math.max(...tally),top=tally.map((c,i)=>c===mx?i:-1).filter(i=>i>=0);
+ if(!Object.keys(G.votes).length||top.length>1){spyEnd(true,'تعادل التصويت وفلت الجاسوس');return}spyAccuse(top[0])}
+function spyAccuse(i){G.acc=i;if(i!==G.spy){spyEnd(true,`اتهمتوا ${G.names[i]} وهو مو الجاسوس!`);return}
+ G.opts=shuffle([G.word,...shuffle(G.items.filter(x=>x!==G.word)).slice(0,7)]);G.ph='guess';spyRender()}
+function spyGuess(k){if(G.ph!=='guess'||!G.opts[k])return;const ok=G.opts[k]===G.word;spyEnd(ok,ok?`كشفتوه، بس عرف الكلمة: ${G.word}`:`كشفتوه، وخمّن «${G.opts[k]}» والكلمة كانت ${G.word}`,true)}
+function spyEnd(spyWins,why,caught){const sp=G.names[G.spy];G.ph='done';
+ if(spyWins){addPoint(sp,caught?2:3);G.res=`🕵️ ${sp} فاز (+${caught?'٢':'٣'}) · ${why}`}
+ else{G.names.forEach((n,i)=>i!==G.spy&&addPoint(n,1));G.res=`🎉 كشفتوا الجاسوس (+١ لكل واحد) · ${why}`}
+ feed(esc(G.res),'ok');spyRender()}
+function spyRender(){
+ const online=S.mode==='online',nv=Object.keys(G.votes).length,sp=G.names[G.spy];let h='';
+ if(G.ph==='vote')h=`<div class="disp" style="font-size:34px">🗳️ مين الجاسوس؟</div>`+(online?`<p class="meta">صوّتوا من جوالاتكم · صوّت ${ar(nv)} من ${ar(G.names.length)}</p><div class="lbar">${G.names.map(n=>`<span class="${n in G.votes?'on':''}">${esc(n)}${n in G.votes?' ✓':''}</span>`).join('')}</div><button class="b-hot" data-sv="count" ${nv?'':'disabled'}>اكشف التصويت</button>`
+  :`<p class="meta">كل واحد يأشّر على اللي يشك فيه، والأغلبية تختار. اضغطوا اسمه:</p><div class="pbtns">${G.names.map((n,i)=>`<button data-sv="acc:${i}">${esc(n)}</button>`).join('')}</div>`);
+ else if(G.ph==='guess')h=`<div class="disp" style="font-size:32px">🎯 كشفتوا ${esc(sp)}!</div><p class="meta">بس عنده فرصة: إذا خمّن الكلمة يفوز</p>`+(online&&!gone(sp)?`<p class="meta">ينتظر يختار من جواله…</p>`:`<div class="pbtns">${G.opts.map((x,i)=>`<button data-sv="g:${i}">${esc(x)}</button>`).join('')}</div>`);
+ else if(G.ph==='done')h=`<div class="disp" style="font-size:30px">${esc(G.res)}</div><p class="meta">الكلمة: <b>${esc(G.word)}</b> · الجاسوس: <b>${esc(sp)}</b></p>${G.acc!=null&&Object.keys(G.votes).length?`<div class="lbar">${G.names.map((n,i)=>{const c=Object.values(G.votes).filter(t=>t===i).length;return c?`<span>${esc(n)} · ${ar(c)} 🗳️</span>`:''}).join('')}</div>`:''}<button class="b-hot" data-sv="again">جولة جديدة</button>`;
+ arena().innerHTML=h;
+ arena().onclick=e=>{const b=e.target.closest('[data-sv]');if(!b)return;const k=b.dataset.sv;
+  if(k==='count')spyCount();else if(k.startsWith('acc:'))spyAccuse(+k.slice(4));else if(k.startsWith('g:')){if(!hostCan(sp)){notTurn(sp);return}spyGuess(+k.slice(2))}else if(k==='again'){arena().onclick=null;startSpy()}};
+ pub({kind:'spyv',ph:G.ph,cat:G.cat,names:G.names,voted:Object.keys(G.votes),guesser:G.ph==='guess'?sp:null,opts:G.ph==='guess'?G.opts:null,res:G.ph==='done'?G.res:null,w:G.ph==='done'?G.word:null,spy:G.ph==='done'?sp:null});
 }
 
 /* closest number */
@@ -2221,7 +2249,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='54';
+const APPV='55';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
@@ -2318,7 +2346,7 @@ $('joinF').onsubmit=async e=>{
 function phShow(on){if(P&&P.host)on=false;$('phone').classList.toggle('hide',!on);document.body.style.overflow=on?'hidden':'';$('myPh').classList.add('hide')}
 /* the host plays from the main screen; only games with a secret word get a small private box there */
 function hostSlot(v){const hm=$('hostMe'),pv=$('phView');if(!hm||!pv)return;
- const need=!!(P&&P.host&&v&&(v.kind==='spy'||v.kind==='bara'));
+ const need=!!(P&&P.host&&v&&(v.kind==='spy'||v.kind==='spyv'||v.kind==='bara'));
  if(need){if(pv.parentNode!==$('hmSlot'))$('hmSlot').appendChild(pv)}else if(pv.parentNode!==document.querySelector('#phone .ph-main'))document.querySelector('#phone .ph-main').prepend(pv);
  hm.classList.toggle('hide',!need)}
 function attachPhone(code,pid,nm,host){wake(true);markPlayed();try{if(!host){sessionStorage.setItem('rn-in',code);const u=new URL(location.href);if(u.searchParams.get('r')!==code){u.search='?r='+code;u.hash='';history.replaceState(null,'',u.href)}}}catch(e){}
@@ -2327,7 +2355,7 @@ function attachPhone(code,pid,nm,host){wake(true);markPlayed();try{if(!host){ses
  $('phMe').textContent=nm;renderVoice();
  P.scB=null;P.offs.push(NET.on(`rooms/${code}/scores`,sc=>{const v=+((sc||{})[nm])||0;if(P.scB==null){P.scB=v;return}if(v>P.scB)PROF.add(v-P.scB);P.scB=v}));
  P.offs.push(NET.on(`rooms/${code}/view`,v=>{if(!v){phoneEnd();return}
-  if(P.host){let t=null;try{t=v.who||v.turn||(v.L&&!v.L.win?v.L.pl[v.L.turn].n:null)||(v.T&&!v.T.win?v.T.p[v.T.turn]:null)||(v.st&&v.st.pl&&!v.st.over?v.st.pl[v.st.turn]:null)}catch(e){}const my=t===nm||(['spy','bara'].includes(v.kind));$('myPh').classList.toggle('turn',my);$('myPh').textContent=t===nm?'📱 دورك! افتح شاشتك':my?'📱 افتح شاشتك':'📱 شاشتي كلاعب'}
+  if(P.host){let t=null;try{t=v.who||v.turn||(v.L&&!v.L.win?v.L.pl[v.L.turn].n:null)||(v.T&&!v.T.win?v.T.p[v.T.turn]:null)||(v.st&&v.st.pl&&!v.st.over?v.st.pl[v.st.turn]:null)}catch(e){}const my=t===nm||(['spy','spyv','bara'].includes(v.kind));$('myPh').classList.toggle('turn',my);$('myPh').textContent=t===nm?'📱 دورك! افتح شاشتك':my?'📱 افتح شاشتك':'📱 شاشتي كلاعب'}
   P.lastV=v;if(v.id!==P.vid||v.kind==='boxes'){P.vid=v.id;phoneView(v)}ansLock(false)}));
  P.offs.push(NET.on(`rooms/${code}/chat`,c=>phChat(c)));
  P.offs.push(NET.on(`rooms/${code}/log`,t=>$('phLog').textContent=t||''));
@@ -2429,6 +2457,16 @@ function phoneView(v){
   const rb=$('phRoll');if(rb)rb.onclick=()=>{rb.disabled=true;act('ludo:roll')};
   V.querySelector('.ludo').onclick=e=>{const t=e.target.closest('[data-t]');if(t)act('ludo:t'+t.dataset.t)};
   ludoAnim(V,L);ludoHit(V,L);ludoDice(V,L);
+  return;
+ }
+ if(v.kind==='spyv'){
+  V.dataset.k='';let h='';
+  if(v.ph==='vote'){const me=(v.voted||[]).includes(P.name);h=`<div class="disp" style="font-size:28px">🗳️ مين الجاسوس؟</div>${me?'<p class="meta">صوّتت ✓ استنى الباقين</p>':'<p class="meta">اختار اللي تشك فيه</p>'}<div class="pbtns">${v.names.map((n,i)=>n===P.name?'':`<button data-v="${i}" ${me?'disabled':''}>${esc(n)}</button>`).join('')}</div>`}
+  else if(v.ph==='guess'){const me=v.guesser===P.name;h=me?`<div class="disp" style="font-size:26px">انكشفت! خمّن الكلمة وتفوز</div><div class="pbtns">${v.opts.map((x,i)=>`<button data-g="${i}">${esc(x)}</button>`).join('')}</div>`:`<div class="disp" style="font-size:26px">${esc(v.guesser)} انكشف!</div><p class="meta">ينتظر يخمّن الكلمة…</p>`}
+  else if(v.ph==='done')h=`<div class="disp" style="font-size:26px">${esc(v.res||'')}</div><p class="meta">الكلمة: <b>${esc(v.w||'')}</b> · الجاسوس: <b>${esc(v.spy||'')}</b></p>`;
+  V.innerHTML=h;
+  V.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{V.querySelectorAll('[data-v]').forEach(x=>x.disabled=true);b.classList.add('b-mint');act('spy:v:'+b.dataset.v)});
+  V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{V.querySelectorAll('[data-g]').forEach(x=>x.disabled=true);act('spy:g:'+b.dataset.g)});
   return;
  }
  if(v.kind==='bara'){
@@ -2777,6 +2815,21 @@ function shareSite(){const full=SH_TXT+'\n'+SH_URL;
  document.body.appendChild(m);const close=()=>m.remove();m.onclick=ev=>{if(ev.target===m)close()};m.querySelector('#shX').onclick=close;
  m.querySelector('#shCp').onclick=()=>{const done=()=>{m.querySelector('#shCp').textContent='انتسخ ✓'};(navigator.clipboard?navigator.clipboard.writeText(full):Promise.reject()).then(done,()=>{const t=document.createElement('textarea');t.value=full;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(x){}t.remove();done()})}}
 document.querySelectorAll('.shareBtn').forEach(b=>b.onclick=shareSite);
+/* install as an app (home screen) */
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}
+let instEv=null;const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+ isApp=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+ inApp=/FBAN|FBAV|Instagram|Snapchat|TikTok|Twitter|Line\/|WhatsApp/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+function appGuide(){if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null});return}
+ const m=document.createElement('div');m.className='shm';
+ const steps=isApp()?'<p class="meta">أنت فاتح التطبيق الحين ✓</p>':inApp?`<div class="appst"><div><i>١</i>اضغط النقاط ⋯ فوق</div><div><i>٢</i>اختر «فتح في سفاري» أو «فتح في المتصفح»</div><div><i>٣</i>بعدها اضغط 📲 نزّل التطبيق مرة ثانية</div></div>`:isIOS?`<div class="appst"><div><i>١</i>اضغط زر المشاركة <b style="font-size:20px">⬆️</b> تحت في سفاري</div><div><i>٢</i>انزل واختر «إضافة إلى الشاشة الرئيسية» ➕</div><div><i>٣</i>اضغط «إضافة» وبتلقى RN COMBO مع تطبيقاتك 🎉</div></div>`:`<div class="appst"><div><i>١</i>اضغط النقاط ⋮ فوق في المتصفح</div><div><i>٢</i>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</div><div><i>٣</i>بتلقى RN COMBO مع تطبيقاتك 🎉</div></div>`;
+ m.innerHTML=`<div class="sb"><img src="/icon-192.png" alt="" style="width:76px;height:76px;border-radius:18px"><div class="disp" style="font-size:24px;margin-top:6px">نزّل تطبيق RN COMBO</div><p class="meta" style="margin:4px 0 0">مجاني، يفتح بشاشة كاملة، ويتحدّث لحاله</p>${steps}<button class="b-hot" id="apX" style="width:100%;min-height:44px">تمام</button></div>`;
+ document.body.appendChild(m);m.onclick=ev=>{if(ev.target===m||ev.target.id==='apX')m.remove()}}
+$('footApp').onclick=appGuide;
+const APPTIP=false;APPTIP&&setTimeout(()=>{try{if(isApp()||(!isIOS&&!instEv)||document.querySelector('.shm,.modal:not(.hide)')||!$('phone').classList.contains('hide'))return;const t=+localStorage.getItem('rn-tip')||0;if(Date.now()-t<5*864e5)return;localStorage.setItem('rn-tip',Date.now());
+ const d=document.createElement('div');d.className='apptip';d.innerHTML=`<img src="/icon-192.png" alt=""><p>خلّ <b>RN COMBO</b> تطبيق على جوالك 📲<br><span class="meta">${isIOS?'اضغط ⬆️ وبعدها «إضافة إلى الشاشة الرئيسية»':'ثبّته بضغطة وحدة'}</span></p><button class="b-hot" style="min-height:38px;padding:4px 12px">${isIOS?'كيف؟':'ثبّت'}</button><button class="x" aria-label="سكّر">✕</button>`;
+ document.body.appendChild(d);d.querySelector('.b-hot').onclick=()=>{d.remove();appGuide()};d.querySelector('.x').onclick=()=>d.remove();setTimeout(()=>d.remove(),15000)}catch(e){}},25000);
 window.rnHit=k=>LIC.ab('hit',k);
 
 gateInit();
