@@ -90,6 +90,9 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 .logo{font-family:"Playfair Display",serif;font-style:italic;font-weight:800;font-size:34px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
 .logo{flex-direction:column;gap:0;line-height:1}.logo small{font:500 10px/1 Georgia,serif;letter-spacing:.45em;font-style:normal;color:var(--mute);margin-top:2px}
 nav a.l{color:var(--ink);text-decoration:none;font-weight:700;padding:8px}
+.gq{width:min(640px,100%);margin:10px auto 0;text-align:center}.gqt{font-family:inherit;font-size:clamp(26px,6vw,40px);font-weight:900;margin:6px 0 14px;color:var(--mint)}.gqo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gqo button{min-height:78px;border-radius:999px;border:0;background:linear-gradient(#fff,#eadccb);color:#2a0807;font:inherit;font-size:clamp(18px,4.6vw,24px);font-weight:800;box-shadow:0 6px 0 #b99f7f,0 10px 22px rgba(0,0,0,.35);cursor:pointer;transition:transform .12s,box-shadow .12s;padding:8px 14px}.gqo button:active{transform:translateY(4px);box-shadow:0 2px 0 #b99f7f}.gqo button:disabled{opacity:.55}.gqo button.pick{opacity:1;background:linear-gradient(#ffe7a8,#e8c072)}
+.gqb{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:18px 0 4px}.gqb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff8a5c,#e8c072);transform-origin:left;animation:gqbar linear forwards}@keyframes gqbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.gq.ph .gqo{gap:12px}.gq.ph .gqo button{min-height:70px}
 .apptip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:390;background:var(--card);border:1px solid var(--mint);border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);max-width:520px;margin:0 auto;animation:tipIn .4s ease}.apptip img{width:48px;height:48px;border-radius:12px;flex:none}.apptip p{margin:0;flex:1;font-size:14px;line-height:1.5}.apptip b{color:var(--mint)}.apptip .x{background:none;border:0;color:var(--mute);font-size:20px;min-height:0;padding:4px;cursor:pointer}@keyframes tipIn{from{transform:translateY(30px);opacity:0}}
 .appst{display:grid;gap:10px;text-align:start;margin:12px 0}.appst div{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:700}.appst i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--mint);color:#2a0807;display:grid;place-items:center;font-weight:800}
 .tmv{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0;font-weight:800;font-size:18px}.tmv span{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:6px}.tmv i{display:inline-block;width:14px;height:14px;border-radius:50%}.tmv b{color:var(--mint)}
@@ -512,7 +515,7 @@ function pickWord(){let used;try{used=new Set(JSON.parse(localStorage.getItem('r
 
 const GAMES=[
  {id:'ludo',t:'لودو',c:'#7a1f17',ico:'🎲',tags:['لوحية','مع أصحابك','٢ إلى ٤'],d:'كل لاعب يرمي النرد بدوره. تحتاج ستة عشان تطلّع قطعة، والستة تعطيك رمية زيادة. إذا وقفت على قطعة خصمك ترجّعها لبيتها، وأول واحد يدخّل قطعه الأربع البيت يفوز.'},
- {id:'bara',t:'برا السالفة',c:'#5e1d19',ico:'🙈',tags:['جماعية','مع أصحابك','٣ وأكثر'],d:'الكل يعرف السالفة إلا واحد. تسألون بعض أسئلة عنها بدون ما تفضحونها، وبعدها تصوّتون على اللي تشكّون إنه برا السالفة. إذا انكشف، عنده فرصة يخمّن السالفة ويفوز.'},
+ {id:'bara',t:'برا السالفة',c:'#5e1d19',ico:'🙈',tags:['جماعية','مع أصحابك','٣ وأكثر'],d:'الكل يعرف السالفة إلا واحد. تسألون بعض أسئلة عنها بدون ما تفضحونها، وبعدها تصوّتون على اللي تشكّون إنه برا السالفة. وفي الأخير يجيه سؤال «خمّن السالفة!» من ٦ خيارات، ولو خمّن صح ياخذ نقاط زيادة.'},
  {id:'pool',t:'بلياردو',c:'#6b2a12',ico:'🎱',tags:['لوحية','مع أصحابك','٢ إلى ٤'],d:'اللعبة تصوّب لك تلقائياً على أسهل كرة، وأنت بس اسحب شريط القوة واتركه عشان تضرب. قوانين البلياردو الحقيقية: اللي يدخّل أول كرة ياخذ السادة أو المخططة، ومن ينظّف كراته ويدخّل السوداء يفوز.'},
  {id:'bowl',t:'بولينق',c:'#8c2a1f',ico:'🎳',tags:['لوحية','مع أصحابك','١ إلى ٤'],d:'حرّك الكرة يمين ويسار، وبعدها اسحب بإصبعك لفوق واترك عشان ترميها على القوارير العشر. السهم يوريك الاتجاه والقوة. خمس جولات، والسترايك والسبير ينحسبون مثل البولينق الحقيقي.'},
  {id:'foot',t:'أسئلة كرة قدم',c:'#53201a',ico:'⚽',tags:['سرعة','للبث','لأي عدد'],quiz:true,d:'أسئلة صعبة شوي عن كأس العالم والأندية والكرة السعودية. اكتب الجواب أو قوله بالمايك، وأسرع جواب صحيح ياخذ النقطة. عشر أسئلة بكل جولة.'},
@@ -1541,15 +1544,19 @@ function startBara(){
 function baraSee(){const O=G.O,isOut=O.i===O.out;
  arena().innerHTML=`<div class="big" style="font-size:clamp(36px,8vw,72px)">${isOut?'🙈 أنت برا السالفة':esc(O.w)}</div><p class="meta">${isOut?`السالفة عن: ${esc(O.cat)}. حاول تفهمها من أسئلتهم بدون ما تنكشف.`:`السالفة عن ${esc(O.cat)}. لا تقولها، واسأل أسئلة تكشف اللي برا السالفة.`}</p><button class="b-mint" data-b="hide">خفّها وسلّم الجهاز</button>`}
 function baraCount(){const O=G.O,tally=O.names.map(()=>0);Object.values(O.votes).forEach(t=>tally[t]++);const mx=Math.max(...tally),top=tally.map((c,i)=>c===mx?i:-1).filter(i=>i>=0);
- if(!Object.keys(O.votes).length||top.length>1){O.acc=-1;baraEnd(false,'تعادل التصويت')}else baraAccuse(top[0])}
-function baraAccuse(i){const O=G.O;O.acc=i;
- if(i!==O.out){baraEnd(false,`اتهمتوا ${O.names[i]} وهو بالسالفة!`);return}
- const others=shuffle(O.items.filter(x=>x!==O.w)).slice(0,7);O.opts=shuffle([O.w,...others]);O.phase='guess';baraRender()}
-function baraGuess(k){const O=G.O;if(O.phase!=='guess'||!O.opts[k])return;const ok=O.opts[k]===O.w;O.gs=O.opts[k];baraEnd(ok,ok?`كشفتوه، بس خمّن السالفة صح: ${O.w}`:`كشفتوه، وخمّن «${O.opts[k]}» والسالفة كانت ${O.w}`,true)}
-function baraEnd(outWins,why,caught){const O=G.O,ow=O.names[O.out];O.phase='done';
- if(outWins){addPoint(ow,caught?2:3);O.res=`🙈 ${ow} فاز (+${caught?'٢':'٣'}) · ${why}`}
- else if(caught){O.names.forEach((n,i)=>i!==O.out&&addPoint(n,1));O.res=`🎉 الجماعة فازوا (+١ لكل واحد) · ${why}`}
- else{addPoint(ow,3);O.res=`🙈 ${ow} فاز (+٣) · ${why}`}
+ if(!Object.keys(O.votes).length||top.length>1)baraAccuse(-1);else baraAccuse(top[0])}
+const BGT=20000;
+/* after the vote, the one outside always gets "guess the topic!" (6 choices, 20 seconds) */
+function baraAccuse(i){const O=G.O;O.acc=i;O.caught=i===O.out;
+ const others=shuffle(O.items.filter(x=>x!==O.w)).slice(0,5);O.opts=shuffle([O.w,...others]);O.phase='guess';O.gEnd=Date.now()+BGT;
+ const g=G;clearTimeout(O._gt);O._gt=setTimeout(()=>{if(G===g&&O.phase==='guess')baraGuess(-1)},BGT+400);baraRender()}
+function baraGuess(k){const O=G.O;if(O.phase!=='guess')return;if(k>=0&&!O.opts[k])return;clearTimeout(O._gt);
+ const ok=k>=0&&O.opts[k]===O.w;O.gs=k>=0?O.opts[k]:null;const ow=O.names[O.out],acc=O.acc>=0?O.names[O.acc]:null;
+ const what=ok?`وخمّن السالفة صح: ${O.w} ✅`:O.gs?`وخمّن «${O.gs}» ❌ والسالفة ${O.w}`:`وخلص وقته بدون ما يخمّن ⏰`;
+ O.phase='done';
+ if(O.caught&&!ok){O.names.forEach((n,i)=>i!==O.out&&addPoint(n,1));O.res=`🎉 الجماعة فازوا (+١ لكل واحد) · كشفتوا ${ow} ${what}`}
+ else if(O.caught&&ok){addPoint(ow,2);O.res=`🙈 ${ow} فاز (+٢) · كشفتوه ${what}`}
+ else{const pts=ok?3:2;addPoint(ow,pts);O.res=`🙈 ${ow} فاز (+${ar(pts)}) · ${acc?`اتهمتوا ${acc} وهو بالسالفة`:'تعادل التصويت'}، ${what}`}
  feed(esc(O.res),'ok');baraRender()}
 function baraRender(){
  const O=G.O,online=S.mode==='online',nv=Object.keys(O.votes).length;let h='';
@@ -1563,12 +1570,14 @@ function baraRender(){
   h=`<div class="disp" style="font-size:34px">مين برا السالفة؟</div>`+(online?`<p class="meta">صوّتوا من جوالاتكم · صوّت ${ar(nv)} من ${ar(O.names.length)}</p><div class="lbar">${O.names.map(n=>`<span class="${n in O.votes?'on':''}">${esc(n)}${n in O.votes?' ✓':''}</span>`).join('')}</div><button class="b-hot" data-b="count" ${nv?'':'disabled'}>اكشف التصويت</button>`
    :`<p class="meta">اتفقوا على واحد واضغطوا اسمه</p><div class="pbtns">${O.names.map((n,i)=>`<button data-b="acc:${i}">${esc(n)}</button>`).join('')}</div>`);
  }else if(O.phase==='guess'){const ow=O.names[O.out];
-  h=`<div class="disp" style="font-size:32px">صح! <span class="win">${esc(ow)}</span> برا السالفة</div><p class="meta">بس عنده فرصة أخيرة: إذا خمّن السالفة صح يفوز ${online?'· يختار من جواله':''}</p><div class="pbtns">${O.opts.map((x,i)=>`<button data-b="g:${i}">${esc(x)}</button>`).join('')}</div>`;
+  const left=Math.max(0,O.gEnd-Date.now());
+  h=`<div class="disp" style="font-size:30px">${O.caught?`صح! <span class="win">${esc(ow)}</span> برا السالفة 🎯`:`<span class="win">${esc(ow)}</span> كان برا السالفة 🙈`}</div><p class="meta">${O.caught?'كشفتوه، بس عنده فرصة أخيرة':O.acc>=0?`اتهمتوا ${esc(O.names[O.acc])} وهو بالسالفة!`:'تعادل التصويت!'} · الحين يخمّن السالفة${online&&!gone(ow)?' من جواله':''}</p>
+   <div class="gq"><div class="gqt">خمّن السالفة!</div>${online&&!gone(ow)?`<p class="meta">⏳ ${esc(ow)} يختار…</p>`:`<div class="gqo">${O.opts.map((x,i)=>`<button data-b="g:${i}">${esc(x)}</button>`).join('')}</div>`}<div class="gqb"><i style="animation-duration:${left}ms"></i></div></div>`;
  }else{
   h=`<p class="meta">السالفة كانت: <b>${esc(O.w)}</b> · واللي برا السالفة: <b>${esc(O.names[O.out])}</b></p><div class="disp" style="font-size:28px">${esc(O.res||'')}</div>${online&&nv?`<p class="meta">التصويت: ${O.names.map((n,i)=>`${esc(n)} ${ar(Object.values(O.votes).filter(t=>t===i).length)}`).join(' · ')}</p>`:''}<button class="b-hot" data-b="again">جولة ثانية</button>`;
  }
  arena().innerHTML=h;
- pub({kind:'bara',rid:O.rid,ph:O.phase,cat:O.cat,names:O.names,pair:O.phase==='ask'?O.pairs[O.pi]:null,voted:Object.keys(O.votes),guesser:O.phase==='guess'?O.names[O.out]:null,opts:O.phase==='guess'?O.opts:null,res:O.phase==='done'?O.res:null,w:O.phase==='done'?O.w:null,out:O.phase==='done'?O.names[O.out]:null});
+ pub({kind:'bara',rid:O.rid,ph:O.phase,cat:O.cat,names:O.names,pair:O.phase==='ask'?O.pairs[O.pi]:null,voted:Object.keys(O.votes),guesser:O.phase==='guess'?O.names[O.out]:null,opts:O.phase==='guess'?O.opts:null,gl:O.phase==='guess'?Math.max(0,O.gEnd-Date.now()):0,caught:!!O.caught,res:O.phase==='done'?O.res:null,w:O.phase==='done'?O.w:null,out:O.phase==='done'?O.names[O.out]:null});
 }
 
 /* ================= physics (pool & bowling) ================= */
@@ -2249,7 +2258,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='55';
+const APPV='56';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
@@ -2474,13 +2483,13 @@ function phoneView(v){
   if(v.ph==='reveal')h=`<p class="meta">السالفة عن: ${esc(v.cat)}</p><div class="reveal" id="baR"><button class="b-hot" id="baB">اضغط وشوف كلمتك</button></div><p class="meta">لا تخلي أحد يشوف شاشتك</p>`;
   else if(v.ph==='ask'&&v.pair)h=`<p class="meta">السالفة عن ${esc(v.cat)}</p><div class="big" style="font-size:clamp(28px,8vw,44px)">${esc(v.pair[0])} <span style="color:var(--mute)">يسأل</span> ${esc(v.pair[1])}</div>${v.pair[0]===P.name?'<p class="disp win" style="font-size:22px">دورك تسأل!</p>':v.pair[1]===P.name?'<p class="disp win" style="font-size:22px">جاوب على سؤاله</p>':''}<button class="b-ghost" id="baS">شوف كلمتي مرة ثانية</button><div id="baR"></div>`;
   else if(v.ph==='vote'){const me=(v.voted||[]).includes(P.name);h=`<div class="disp" style="font-size:28px">مين برا السالفة؟</div>${me?'<p class="meta">صوّتت ✓ استنى الباقين</p>':''}<div class="pbtns">${v.names.map((n,i)=>n===P.name?'':`<button data-v="${i}" ${me?'disabled':''}>${esc(n)}</button>`).join('')}</div>`}
-  else if(v.ph==='guess'){const me=v.guesser===P.name;h=me?`<div class="disp" style="font-size:26px">انكشفت! خمّن السالفة وتفوز</div><div class="pbtns">${v.opts.map((x,i)=>`<button data-g="${i}">${esc(x)}</button>`).join('')}</div>`:`<div class="disp" style="font-size:26px">${esc(v.guesser)} انكشف!</div><p class="meta">ينتظر يخمّن السالفة…</p>`}
+  else if(v.ph==='guess'){const me=v.guesser===P.name;h=me?`<div class="gq ph"><p class="meta" style="margin:0">${v.caught?'انكشفت! بس خمّن صح وتفوز':'ما كشفوك 😏 خمّن صح وتاخذ نقاط زيادة'}</p><div class="gqt">خمّن السالفة!</div><div class="gqo">${v.opts.map((x,i)=>`<button data-g="${i}">${esc(x)}</button>`).join('')}</div><div class="gqb"><i style="animation-duration:${v.gl||20000}ms"></i></div></div>`:`<div class="disp" style="font-size:26px">🙈 ${esc(v.guesser)} ${v.caught?'انكشف!':'كان برا السالفة!'}</div><p class="meta">⏳ ينتظر يخمّن السالفة…</p><div class="gqb"><i style="animation-duration:${v.gl||20000}ms"></i></div>`}
   else if(v.ph==='done')h=`<div class="disp" style="font-size:26px">${esc(v.res||'')}</div><p class="meta">السالفة: <b>${esc(v.w||'')}</b> · برا السالفة: <b>${esc(v.out||'')}</b></p>`;
   V.innerHTML=h;
   const show=async()=>{let r=$('baR');if(!r)return;r.className='reveal';r.innerHTML='<p class="meta">لحظة…</p>';const x=await mySecret(v.rid);r=$('baR');if(!r)return;r.innerHTML=!x?'<p class="meta">ما وصلت كلمتك، اضغط «شوف كلمتي» مرة ثانية</p>':x.inG===false?'<p class="meta">أنت تتفرج هالجولة</p>':x.out?`<div class="big" style="font-size:36px">🙈 أنت برا السالفة</div><p class="meta">السالفة عن ${esc(x.cat)}. افهمها من أسئلتهم.</p>`:`<div class="big">${esc(x.w)}</div><p class="meta">لا تقولها!</p>`};
   const bb=$('baB');if(bb)bb.onclick=show;const bs=$('baS');if(bs)bs.onclick=show;
   V.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{V.querySelectorAll('[data-v]').forEach(x=>x.disabled=true);b.classList.add('b-mint');act('bara:v:'+b.dataset.v)});
-  V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{V.querySelectorAll('[data-g]').forEach(x=>x.disabled=true);act('bara:g:'+b.dataset.g)});
+  V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{V.querySelectorAll('[data-g]').forEach(x=>x.disabled=true);b.classList.add('pick');act('bara:g:'+b.dataset.g)});
   return;
  }
  if((v.kind==='pool'||v.kind==='bowl')&&v.st&&V._anim&&!V._anim.done&&V.dataset.k===v.kind){const st=v.st;if(!st.moving||!st.shot||st.shot.id!==V._sid){V._pend=v;return}}
