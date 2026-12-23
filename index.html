@@ -713,11 +713,14 @@ async function hostCopy(){try{if(localStorage.getItem('rn-hc'))return}catch(e){r
  try{localStorage.setItem('rn-hc','1')}catch(e){}}
 function rankOpen(){const M=$('rankM');M.classList.remove('hide');rankMe();rankList(lbCache());
  lbLoad().then(rankList).catch(()=>{})}
-function rankList(m){{const me=PROF.get(),all=lbShown(m);
+/* rows the owner asked to join (same person on two names / two phones): points of the first go to the second */
+const LBMAP={},LBID=/[?&]lbid\b/.test(location.search);
+function lbJoin(o){for(const f in LBMAP){const t=LBMAP[f];if(o[f]&&o[t]&&f!==t){o[t].p+=o[f].p;o[t].w+=o[f].w;delete o[f]}}for(const k in o)if(!(o[k].p>0))delete o[k];return o}
+function rankList(m){{const me=PROF.get(),all=lbJoin(lbShown(m));
   const L=Object.entries(all).sort((a,b)=>b[1].p-a[1].p);
   if(!L.length){$('rkList').innerHTML='<p class="meta">ما فيه أحد بالترتيب للحين. العب أونلاين واجمع نقاط وكن أول واحد! 🏆</p>';return}
   const pos=L.findIndex(([id])=>id===me.id);
-  $('rkList').innerHTML=(pos>=0?`<p class="meta" style="margin:0 0 4px">ترتيبك: <b style="color:var(--mint)">#${ar(pos+1)}</b> من ${ar(L.length)} لاعب</p>`:'')+L.slice(0,200).map(([id,x],i)=>{const t=tierOf(x.p);return`<div class="rkrow${id===me.id?' me':''}"><span class="n">${i<3?['🥇','🥈','🥉'][i]:ar(i+1)}</span><span class="nm">${esc(x.n)}</span><span title="${t.name}">${t.em}</span><span class="pt">${ar(x.p)}</span></div>`}).join('')+(pos>=200?`<div class="rkrow me"><span class="n">${ar(pos+1)}</span><span class="nm">${esc(me.n)}</span><span>${tierOf(me.pts).em}</span><span class="pt">${ar(me.pts)}</span></div>`:'')}}
+  $('rkList').innerHTML=(pos>=0?`<p class="meta" style="margin:0 0 4px">ترتيبك: <b style="color:var(--mint)">#${ar(pos+1)}</b> من ${ar(L.length)} لاعب</p>`:'')+L.slice(0,200).map(([id,x],i)=>{const t=tierOf(x.p);return`<div class="rkrow${id===me.id?' me':''}" data-id="${esc(id)}"${LBID?` aria-label="${esc(id)}"`:''}><span class="n">${i<3?['🥇','🥈','🥉'][i]:ar(i+1)}</span><span class="nm">${esc(x.n)}</span><span title="${t.name}">${t.em}</span><span class="pt">${ar(x.p)}</span></div>`}).join('')+(pos>=200?`<div class="rkrow me"><span class="n">${ar(pos+1)}</span><span class="nm">${esc(me.n)}</span><span>${tierOf(me.pts).em}</span><span class="pt">${ar(me.pts)}</span></div>`:'')}}
 function rankMe(){const p=PROF.get(),t=tierOf(p.pts),pr=t.next?Math.round((p.pts-t.min)/(t.next[0]-t.min)*100):100;
  $('rkMe').style.setProperty('--tc',t.col);
  $('rkMe').innerHTML=`<div class="rkav" style="--tc:${t.col}">${t.em}</div><div class="rktier" style="--tc:${t.col}">${t.name}</div>
@@ -2258,7 +2261,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='56';
+const APPV='57';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
