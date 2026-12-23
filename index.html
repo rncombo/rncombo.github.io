@@ -714,8 +714,11 @@ async function hostCopy(){try{if(localStorage.getItem('rn-hc'))return}catch(e){r
 function rankOpen(){const M=$('rankM');M.classList.remove('hide');rankMe();rankList(lbCache());
  lbLoad().then(rankList).catch(()=>{})}
 /* rows the owner asked to join (same person on two names / two phones): points of the first go to the second */
-const LBMAP={},LBID=/[?&]lbid\b/.test(location.search);
-function lbJoin(o){for(const f in LBMAP){const t=LBMAP[f];if(o[f]&&o[t]&&f!==t){o[t].p+=o[f].p;o[t].w+=o[f].w;delete o[f]}}for(const k in o)if(!(o[k].p>0))delete o[k];return o}
+/* [from id, to id, to name]: مريم → MARYAM, Rami (9) → Rami (15) — asked by the owner on 2026-12-23 */
+const LBMAP=[['s-5','u9l5keejy3d','MARYAM'],['rmxzcmi1dikt76lik','rmxze8wcz79eg09zu','Rami']],LBID=/[?&]lbid\b/.test(location.search);
+function lbJoin(o){for(const[f,t0,tn]of LBMAP){if(!o[f])continue;let t=o[t0]?t0:null;if(!t){const c=Object.keys(o).filter(k=>k!==f&&norm(o[k].n)===norm(tn)).sort((a,b)=>o[b].p-o[a].p);t=c[0]||null}
+  if(t&&t!==f){o[t].p+=o[f].p;o[t].w+=o[f].w;delete o[f]}}
+ for(const k in o)if(!(o[k].p>0))delete o[k];return o}
 function rankList(m){{const me=PROF.get(),all=lbJoin(lbShown(m));
   const L=Object.entries(all).sort((a,b)=>b[1].p-a[1].p);
   if(!L.length){$('rkList').innerHTML='<p class="meta">ما فيه أحد بالترتيب للحين. العب أونلاين واجمع نقاط وكن أول واحد! 🏆</p>';return}
@@ -2261,7 +2264,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='57';
+const APPV='58';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
