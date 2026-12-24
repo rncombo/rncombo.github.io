@@ -90,6 +90,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 .logo{font-family:"Playfair Display",serif;font-style:italic;font-weight:800;font-size:34px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
 .logo{flex-direction:column;gap:0;line-height:1}.logo small{font:500 10px/1 Georgia,serif;letter-spacing:.45em;font-style:normal;color:var(--mute);margin-top:2px}
 nav a.l{color:var(--ink);text-decoration:none;font-weight:700;padding:8px}
+.sndB{min-height:0!important;padding:2px 8px!important;font-size:18px;background:none;border:1px solid var(--line);border-radius:999px;color:var(--ink);cursor:pointer}.lbar span.fin{opacity:.85;border-color:var(--mint)}
+.lpod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:8px auto 10px;flex-wrap:wrap}.lpod>div{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:10px 14px;min-width:96px}.lpod b{font-size:38px;line-height:1}.lpod i{width:16px;height:16px;border-radius:50%}.lpod span{font-weight:800;font-size:19px}.lpod small{color:var(--mute);font-size:12px}.lpod .lp0{order:2;border-color:var(--mint);padding-bottom:26px;transform:scale(1.08)}.lpod .lp1{order:1;padding-bottom:16px}.lpod .lp2{order:3}.lpod .lp3{order:4;opacity:.8}
 .gq{width:min(640px,100%);margin:10px auto 0;text-align:center}.gqt{font-family:inherit;font-size:clamp(26px,6vw,40px);font-weight:900;margin:6px 0 14px;color:var(--mint)}.gqo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gqo button{min-height:78px;border-radius:999px;border:0;background:linear-gradient(#fff,#eadccb);color:#2a0807;font:inherit;font-size:clamp(18px,4.6vw,24px);font-weight:800;box-shadow:0 6px 0 #b99f7f,0 10px 22px rgba(0,0,0,.35);cursor:pointer;transition:transform .12s,box-shadow .12s;padding:8px 14px}.gqo button:active{transform:translateY(4px);box-shadow:0 2px 0 #b99f7f}.gqo button:disabled{opacity:.55}.gqo button.pick{opacity:1;background:linear-gradient(#ffe7a8,#e8c072)}
 .gqb{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:18px 0 4px}.gqb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff8a5c,#e8c072);transform-origin:left;animation:gqbar linear forwards}@keyframes gqbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .gq.ph .gqo{gap:12px}.gq.ph .gqo button{min-height:70px}
@@ -514,7 +516,7 @@ function pickWord(){let used;try{used=new Set(JSON.parse(localStorage.getItem('r
  return[pick[0],pick[1],w]}
 
 const GAMES=[
- {id:'ludo',t:'لودو',c:'#7a1f17',ico:'🎲',tags:['لوحية','مع أصحابك','٢ إلى ٤'],d:'كل لاعب يرمي النرد بدوره. تحتاج ستة عشان تطلّع قطعة، والستة تعطيك رمية زيادة. إذا وقفت على قطعة خصمك ترجّعها لبيتها، وأول واحد يدخّل قطعه الأربع البيت يفوز.'},
+ {id:'ludo',t:'لودو',c:'#7a1f17',ico:'🎲',tags:['لوحية','مع أصحابك','٢ إلى ٤'],d:'كل لاعب يرمي النرد بدوره. تحتاج ستة عشان تطلّع قطعة، والستة تعطيك رمية زيادة. إذا وقفت على قطعة خصمك ترجّعها لبيتها، واللي يدخّل قطعه الأربع أول ياخذ 🥇، والباقين يكملون على 🥈 و🥉. وتقدرون تلعبون تيمين ٢ ضد ٢.'},
  {id:'bara',t:'برا السالفة',c:'#5e1d19',ico:'🙈',tags:['جماعية','مع أصحابك','٣ وأكثر'],d:'الكل يعرف السالفة إلا واحد. تسألون بعض أسئلة عنها بدون ما تفضحونها، وبعدها تصوّتون على اللي تشكّون إنه برا السالفة. وفي الأخير يجيه سؤال «خمّن السالفة!» من ٦ خيارات، ولو خمّن صح ياخذ نقاط زيادة.'},
  {id:'pool',t:'بلياردو',c:'#6b2a12',ico:'🎱',tags:['لوحية','مع أصحابك','٢ إلى ٤'],d:'اللعبة تصوّب لك تلقائياً على أسهل كرة، وأنت بس اسحب شريط القوة واتركه عشان تضرب. قوانين البلياردو الحقيقية: اللي يدخّل أول كرة ياخذ السادة أو المخططة، ومن ينظّف كراته ويدخّل السوداء يفوز.'},
  {id:'bowl',t:'بولينق',c:'#8c2a1f',ico:'🎳',tags:['لوحية','مع أصحابك','١ إلى ٤'],d:'حرّك الكرة يمين ويسار، وبعدها اسحب بإصبعك لفوق واترك عشان ترميها على القوارير العشر. السهم يوريك الاتجاه والقوة. خمس جولات، والسترايك والسبير ينحسبون مثل البولينق الحقيقي.'},
@@ -1416,7 +1418,7 @@ function ludoBoard(L,clickable){
  }));
  return h+'</svg>';
 }
-function ludoBar(L){return`<div class="lbar">${L.pl.map((p,j)=>`<span class="${j===L.turn&&!L.win?'on':''}"><i style="background:${LC[p.ci].c}"></i>${L.team?(p.ci%2?'🅱 ':'🅰 '):''}${esc(p.n)} · ${ar(L.pos[j].filter(x=>x===56).length)}/٤</span>`).join('')}</div>`}
+function ludoBar(L){const pl=L.places||[];return`<div class="lbar">${L.pl.map((p,j)=>{const k=pl.indexOf(j);return`<span class="${j===L.turn&&!L.win?'on':''}${k>=0?' fin':''}"><i style="background:${LC[p.ci].c}"></i>${k>=0?LMED[k]+' ':''}${L.team?(p.ci%2?'🅱 ':'🅰 '):''}${esc(p.n)} · ${ar(L.pos[j].filter(x=>x===56).length)}/٤</span>`}).join('')}${sndBtn()}</div>`}
 const DF='⚀⚁⚂⚃⚄⚅',LSTEP=150;
 /* hop a piece square by square from where it was to where it is now */
 function ludoAnim(root,L){
@@ -1427,8 +1429,20 @@ function ludoAnim(root,L){
  const n=pts.length-1;if(n<1)return;const fr=[];
  pts.forEach(([y,x],i)=>{const dx=x-end[1],dy=y-end[0];if(i>0){const[py,px]=pts[i-1];fr.push({transform:`translate(${(px+x)/2-end[1]}px,${(py+y)/2-end[0]-.45}px)`,offset:(i-.5)/n})}fr.push({transform:`translate(${dx}px,${dy}px)`,offset:i/n})});
  tok.animate(fr,{duration:n*LSTEP,easing:'linear'});
- if(window.SFX)for(let i=1;i<=n;i++)setTimeout(()=>SFX.tone(520+i*40,.04,.08),i*LSTEP-40);
+ LSND.steps(n,a.from===-1,a.to===56);
 }
+/* ludo sounds (SFX is the site's sound engine; 🔊/🔇 remembers the choice on this phone) */
+const LSND={
+ steps(n,out,home){if(out){LSND.pop();return}for(let i=1;i<=n;i++)setTimeout(()=>SFX.tone(520+i*45,.05,.09),i*LSTEP-40);if(home)setTimeout(LSND.home,n*LSTEP+40)},
+ pop(){SFX.tone(330,.08,.16);setTimeout(()=>SFX.tone(660,.12,.16),70)},
+ dice(){for(let i=0;i<6;i++)setTimeout(()=>{SFX.noise(.035,1400+Math.random()*1600,1.2,.22);SFX.tone(200+Math.random()*160,.03,.06)},i*65+Math.random()*25);setTimeout(()=>{SFX.noise(.07,500,.8,.28,'lowpass');SFX.tone(150,.09,.18)},430)},
+ hit(){SFX.tone(140,.18,.25);setTimeout(()=>SFX.tone(90,.22,.2),90);SFX.noise(.18,900,.7,.22)},
+ home(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>SFX.tone(f,.22,.13),i*90))},
+ place(k){const seq=k===0?[523,659,784,1047,1319]:[440,554,659];seq.forEach((f,i)=>setTimeout(()=>SFX.tone(f,.28,.15),i*120));if(k===0)setTimeout(()=>SFX.noise(.6,2600,.5,.12),600)},
+ turn(){SFX.tone(880,.09,.12);setTimeout(()=>SFX.tone(1175,.12,.12),110)}};
+try{if(localStorage.getItem('rn-snd')==='0')setTimeout(()=>{SFX.on=false},0)}catch(e){}
+const sndBtn=()=>`<button class="sndB" data-snd aria-label="الصوت">${SFX.on?'🔊':'🔇'}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(!b)return;e.stopPropagation();SFX.on=!SFX.on;try{localStorage.setItem('rn-snd',SFX.on?'1':'0')}catch(x){}document.querySelectorAll('[data-snd]').forEach(x=>x.textContent=SFX.on?'🔊':'🔇');if(SFX.on)SFX.tone(880,.08,.12)},true);
 function ludoHit(root,L){
  const h=L.hit;if(!h||root._lh===h.id)return;root._lh=h.id;const svg=root.querySelector('svg.ludo');if(!svg)return;
  h.caps.forEach(([o,t,q],i)=>{const ci=L.pl[o].ci,[sy,sx]=lCell(ci,q,t),[ey,ex]=lCell(ci,-1,t),tok=root.querySelector(`[data-pk="${o}-${t}"]`);
@@ -1437,10 +1451,15 @@ function ludoHit(root,L){
   svg.appendChild(b);if(b.animate){b.animate([{opacity:1,transform:'scale(.6)'},{opacity:1,transform:'scale(1.15)',offset:.35},{opacity:0,transform:'scale(1.6)'}],{duration:850,easing:'ease-out'});b.style.transformOrigin=`${sx}px ${sy}px`;b.style.transformBox='view-box'}
   setTimeout(()=>b.remove(),860);
   if(tok&&tok.animate){const dx=sx-ex,dy=sy-ey;tok.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx-.25}px,${dy}px)`,offset:.08},{transform:`translate(${dx+.25}px,${dy}px)`,offset:.16},{transform:`translate(${dx-.18}px,${dy}px)`,offset:.24},{transform:`translate(${dx}px,${dy}px)`,offset:.3},{transform:`translate(${dx*.5}px,${dy*.5-2.2}px)`,offset:.65},{transform:'translate(0,0)'}],{duration:850,easing:'ease-in-out'})}});
- if(window.SFX){SFX.tone(140,.18,.25);setTimeout(()=>SFX.tone(90,.22,.2),90)}
+ LSND.hit()
  if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
 }
-function ludoDice(root,L){const d=root.querySelector('.dice');if(!d||!L.rid||root._lr===L.rid)return;root._lr=L.rid;d.classList.remove('rolling');void d.offsetWidth;d.classList.add('rolling')}
+function ludoDice(root,L){const d=root.querySelector('.dice');if(!d||!L.rid||root._lr===L.rid)return;root._lr=L.rid;d.classList.remove('rolling');void d.offsetWidth;d.classList.add('rolling');LSND.dice()}
+/* a fanfare when somebody takes a place */
+function ludoPlaces(root,L){const n=(L.places||[]).length;if(root._lp==null){root._lp=n;return}if(n>root._lp){LSND.place(root._lp);if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}}root._lp=n}
+const LMED=['🥇','🥈','🥉','4️⃣'],LORD=['الأول','الثاني','الثالث','الرابع'];
+function ludoPodium(L){if(L.team||!(L.places||[]).length)return`<div class="big win" style="font-size:clamp(30px,7vw,52px)">🏆 ${esc(L.win||'')}</div>`;
+ return`<div class="lpod">${L.places.map((j,k)=>`<div class="lp${k}"><b>${LMED[k]}</b><i style="background:${LC[L.pl[j].ci].c}"></i><span>${esc(L.pl[j].n)}</span><small>المركز ${LORD[k]}</small></div>`).join('')}</div>`}
 function startLudo(){
  if(needFriends(2))return;
  const team=!!(LTEAM&&LTEAM.length===4&&LTEAM.every(n=>players().includes(n)));
@@ -1477,23 +1496,28 @@ function ludoMove(k){
  L.msg=caps.length?`${who} يتحرك…`:note+(extra&&!won?' · يرمي مرة ثانية':'');
  L.phase='anim';L.mv=[];ludoRender();const g=G;
  const finish=()=>{if(G!==g)return;
-  if(won){const ws=L.team?[L.pl[j].n,L.pl[lMate(L,j)].n]:[L.pl[j].n];L.win=ws.join(' و ');L.phase='done';L.msg=`🏆 ${L.win} ${ws.length>1?'فازوا':'فاز'} باللودو!`;ws.forEach(n=>addPoint(n,L.team?3:5));feed(`🏆 ${esc(L.win)} +${L.team?'٣ لكل واحد':'٥'}`,'ok');ludoRender();return}
+  if(won&&L.team){const ws=[L.pl[j].n,L.pl[lMate(L,j)].n];L.win=ws.join(' و ');L.phase='done';L.msg=`🏆 ${L.win} فازوا باللودو!`;ws.forEach(n=>addPoint(n,3));feed(`🏆 ${esc(L.win)} +٣ لكل واحد`,'ok');ludoRender();return}
+  if(won){/* each player who brings all four home takes the next place; the rest keep playing for the places after */
+   L.places=L.places||[];if(!L.places.includes(j)){L.places.push(j);const k=L.places.length-1,nm=L.pl[j].n,PTS=L.pl.length===2?[5]:L.pl.length===3?[5,2]:[5,3,1],pt=PTS[k]||0;if(pt)addPoint(nm,pt);feed(`${LMED[k]} ${esc(nm)} خلّص ${LORD[k]}${pt?' +'+ar(pt):''}`,'ok')}
+   const rest=L.pl.map((_,i)=>i).filter(i=>!L.places.includes(i));
+   if(rest.length<=1){if(rest.length)L.places.push(rest[0]);L.phase='done';L.win=L.pl[L.places[0]].n;L.msg='🏁 خلصت اللعبة! هذي المراكز';feed('🏁 '+L.places.map((q,k)=>LMED[k]+' '+esc(L.pl[q].n)).join(' · '),'ok');ludoRender();return}
+   const k=L.places.length-1;L.msg=`${LMED[k]} ${L.pl[j].n} خلّص ${LORD[k]}! الباقين يكملون على المركز ${LORD[k+1]}`;ludoNext(false);return}
   if(L.phase==='anim')ludoNext(extra)};
  if(caps.length){setTimeout(()=>{if(G!==g)return;caps.forEach(([o,t])=>{L.pos[o][t]=-1});L.hit={id:Date.now()+'h',caps};L.msg=note+' · يرمي مرة ثانية';feed(esc(note),'ok');ludoRender();setTimeout(finish,900)},dur)}
  else setTimeout(finish,won?dur:dur);
 }
-function ludoNext(extra){const L=G.L;if(!extra)L.turn=(L.turn+1)%L.pl.length;L.phase='roll';L.mv=[];L.side=null;ludoRender()}
+function ludoNext(extra){const L=G.L,pl=L.places||[];if(!extra||pl.includes(L.turn)){let g=0;do{L.turn=(L.turn+1)%L.pl.length}while(pl.includes(L.turn)&&++g<8)}L.phase='roll';L.mv=[];L.side=null;ludoRender()}
 function ludoBot(){const L=G.L,j=L.side!=null?L.side:L.turn,ci=L.pl[j].ci,pos=L.pos[j];let best=L.mv[0],bs=-1e9;
  L.mv.forEach(k=>{const p=pos[k],np=p===-1?0:p+L.dice;let sc=np;if(p===-1)sc+=50;if(np===56)sc+=80;if(np>50&&p<=50)sc+=30;
   if(np<=50){const abs=(LSTART[ci]+np)%52;if(LSAFE.includes(abs))sc+=10;L.pos.forEach((op,o)=>{if(o===j||(L.team&&L.pl[o].ci%2===ci%2))return;op.forEach(q=>{if(q>=0&&q<=50&&(LSTART[L.pl[o].ci]+q)%52===abs&&!LSAFE.includes(abs))sc+=100})})}
   if(sc>bs){bs=sc;best=k}});return best}
 function ludoRender(){
  const L=G.L,cur=L.pl[L.turn],online=S.mode==='online';
- const ctl=L.win?`<div class="big win" style="font-size:clamp(34px,7vw,56px)">🏆 ${esc(L.win)}</div><button class="b-hot" id="lAgain">لودو مرة ثانية</button>`
+ const ctl=L.win?`${ludoPodium(L)}<button class="b-hot" id="lAgain">لودو مرة ثانية</button>`
   :L.phase==='roll'?`<button class="b-hot" id="lRoll" style="font-size:20px">🎲 ${online?'ارمِ عن':'ارمِ يا'} ${esc(cur.n)}</button>${gone(cur.n)?`<p class="meta" style="margin:0">📴 ${esc(cur.n)} طلع من الغرفة — اللعبة مكملة، ارمِ عنه أو يرمي تلقائي بعد ١٥ ثانية، ولو رجع يكمل دوره</p>`:online?'<p class="meta" style="margin:0">أو يرميها من جواله</p>':''}`
   :L.phase==='move'?`<p class="meta" style="margin:0">${esc(cur.n)} يختار القطعة اللي تلمع</p>`:'';
- arena().innerHTML=`${ludoBoard(L,true)}${ludoBar(L)}<div style="display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap"><span class="dice" style="color:${LC[cur.ci].c}">${L.dice?DF[L.dice-1]:'🎲'}</span><div><div class="disp" style="font-size:24px">الدور على: <span style="color:${LC[cur.ci].c}">${esc(cur.n)}</span></div><p class="meta" style="margin:2px 0 0">${esc(L.msg||'')}</p></div></div>${ctl}`;
- ludoAnim(arena(),L);ludoHit(arena(),L);ludoDice(arena(),L);pub({kind:'ludo',L});
+ arena().innerHTML=`${ludoBoard(L,true)}${ludoBar(L)}<div style="display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap"><span class="dice" style="color:${LC[cur.ci].c}">${L.dice?DF[L.dice-1]:'🎲'}</span><div><div class="disp" style="font-size:24px">${L.win?'🏁 خلصت اللعبة':`الدور على: <span style="color:${LC[cur.ci].c}">${esc(cur.n)}</span>`}</div><p class="meta" style="margin:2px 0 0">${esc(L.msg||'')}</p></div></div>${ctl}`;
+ ludoAnim(arena(),L);ludoHit(arena(),L);ludoDice(arena(),L);ludoPlaces(arena(),L);pub({kind:'ludo',L});
  if(!L.win&&isBot(cur.n)){const g=G;if(L.phase==='roll')setTimeout(()=>{if(G===g&&L.phase==='roll')ludoRoll()},550);else if(L.phase==='move')setTimeout(()=>{if(G===g&&L.phase==='move')ludoMove(ludoBot())},450)}
  else if(!L.win&&gone(cur.n)&&(L.phase==='roll'||L.phase==='move')){const g=G,ph=L.phase,tn=L.turn,key=L.rid+ph+tn;clearTimeout(L._gt);L._gt=setTimeout(()=>{if(G!==g||L.phase!==ph||L.turn!==tn||!gone(cur.n))return;if(ph==='roll')ludoRoll();else ludoMove(ludoBot())},15000)}
 }
@@ -2264,7 +2288,7 @@ async function mqClient(code){
  const wr=m=>{if(m.o==='set'&&typeof m.p==='string'&&/\/players\//.test(m.p)){if(m.v==null)delete mine[m.p];else mine[m.p]={o:'set',p:m.p,v:m.v}}send(m);if(m.o==='set'&&typeof m.p==='string'&&/\/(in|players)\//.test(m.p)&&m.v!=null){setTimeout(()=>send(m),600);setTimeout(()=>send(m),1700)}};
  return api(core,wr,{kind:'mqtt',dropOnLeave:p=>{myDrops.push(p);send({o:'drop',p})},close:()=>{send({o:'bye'});end();setTimeout(()=>{try{cl.end()}catch(e){}},400)}});
 }
-const APPV='58';
+const APPV='59';
 /* keep screen awake while in a room */
 let WL=null;async function wake(on){try{if(on&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(R||P))wake(true)});
@@ -2468,10 +2492,11 @@ function phoneView(v){
  if(v.kind==='ludo'&&v.L){
   const L=v.L,cur=L.pl[L.turn],my=!L.win&&cur&&cur.n===P.name,sig=JSON.stringify(L);if(V.dataset.k==='ludo'&&V._lsig===sig)return;V.dataset.k='ludo';V._lsig=sig;
   V.innerHTML=`${ludoBoard(L,my)}${ludoBar(L)}<div style="display:flex;align-items:center;gap:10px;justify-content:center"><span class="dice" style="font-size:48px;color:${LC[cur.ci].c}">${L.dice?DF[L.dice-1]:'🎲'}</span><p class="meta" style="margin:0">${esc(L.msg||'')}</p></div>
-   ${L.win?`<div class="disp win" style="font-size:30px">🏆 ${esc(L.win)}</div>`:my?(L.phase==='roll'?'<button class="b-hot" id="phRoll" style="font-size:22px;width:100%">🎲 دورك! ارمِ النرد</button>':L.phase==='move'?'<div class="disp" style="font-size:24px">اضغط القطعة اللي تلمع</div>':''):`<p class="meta">الدور على ${esc(cur.n)}</p>`}`;
+   ${L.win?ludoPodium(L):(L.places||[]).includes(L.pl.findIndex(q=>q.n===P.name))?`<p class="meta">${LMED[L.places.indexOf(L.pl.findIndex(q=>q.n===P.name))]} خلّصت! تابع الباقين</p>`:my?(L.phase==='roll'?'<button class="b-hot" id="phRoll" style="font-size:22px;width:100%">🎲 دورك! ارمِ النرد</button>':L.phase==='move'?'<div class="disp" style="font-size:24px">اضغط القطعة اللي تلمع</div>':''):`<p class="meta">الدور على ${esc(cur.n)}</p>`}`;
   const rb=$('phRoll');if(rb)rb.onclick=()=>{rb.disabled=true;act('ludo:roll')};
   V.querySelector('.ludo').onclick=e=>{const t=e.target.closest('[data-t]');if(t)act('ludo:t'+t.dataset.t)};
-  ludoAnim(V,L);ludoHit(V,L);ludoDice(V,L);
+  ludoAnim(V,L);ludoHit(V,L);ludoDice(V,L);ludoPlaces(V,L);
+  {const tk=L.turn+'|'+L.phase+'|'+(L.rid||0);if(my&&L.phase==='roll'&&V._ltk!==tk){V._ltk=tk;LSND.turn();if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}}
   return;
  }
  if(v.kind==='spyv'){
